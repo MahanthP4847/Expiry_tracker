@@ -1,0 +1,13 @@
+Name,Category,Type,Unit,ShelfLifeVal,ShelfLifeUnit,Qty,CostPrice,SellingPrice,Notes
+Fresh Whole Milk 1L,Dairy,Liquid,L,7,Days,50,52.00,65.00,Cold chain aisle 1
+Greek Yogurt 400g,Dairy,Solid,g,10,Days,30,68.00,85.00,Chilled dairy rack
+Whole Wheat Bread,Bakery,Piece,Piece,5,Days,40,35.00,48.00,Morning bakery batch
+Multigrain Croissant Pack,Bakery,Piece,Piece,4,Days,25,90.00,120.00,Fresh pastry counter
+Organic Red Apples,Produce,Solid,kg,14,Days,35,140.00,190.00,Cold storage bin A
+Fresh Bananas,Produce,Solid,kg,5,Days,45,42.00,60.00,Produce island 2
+Basmati Rice 5kg,Grains,Solid,kg,12,Months,20,380.00,460.00,Aisle 4 bulk staples
+Toor Dal 1kg,Grains,Solid,kg,10,Months,30,135.00,165.00,Pulses section
+Cold Pressed Sunflower Oil 1L,Grocery,Liquid,L,9,Months,35,125.00,155.00,Cooking oils shelf B
+Arabica Roast Coffee 250g,Beverages,Solid,g,12,Months,18,220.00,295.00,Beverage aisle 3
+Tomato Ketchup 500ml,Condiments,Liquid,ml,12,Months,28,88.00,115.00,Sauces & spreads
+Salted Butter 500g,Dairy,Solid,g,6,Months,22,210.00,260.00,Chilled butter section

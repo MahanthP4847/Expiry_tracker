@@ -1,0 +1,2 @@
+# Zero external pip packages required.
+# Uses Python standard library (tkinter, ctypes, json) backed by C99 tracker_engine.dll.

@@ -1,0 +1,270 @@
+Paragraph text: ''
+  Run: '' | bold=None | size=None | font=None
+Paragraph text: ''
+Paragraph text: 'DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING'
+  Run: 'DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING' | bold=True | size=203200 | font=Times New Roman
+Paragraph text: 'TYPE YOUR COMPLETE TITLE HERE '
+  Run: 'TYPE YOUR COMPLETE TITLE HERE' | bold=None | size=152400 | font=None
+  Run: ' ' | bold=None | size=152400 | font=None
+Paragraph text: 'Principles of Programming C - CS222IA'
+  Run: 'Principles of Programming C' | bold=True | size=177800 | font=Times New Roman
+  Run: ' - ' | bold=True | size=177800 | font=Times New Roman
+  Run: 'CS222IA' | bold=True | size=177800 | font=Times New Roman
+Paragraph text: 'Experiential Learning (Lab)'
+  Run: 'Experiential Learning (Lab)' | bold=True | size=177800 | font=Times New Roman
+Paragraph text: 'REPORT'
+  Run: 'REPORT' | bold=True | size=177800 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'Submitted by'
+  Run: 'S' | bold=None | size=152400 | font=Times New Roman
+  Run: 'ubmitted by' | bold=None | size=152400 | font=Times New Roman
+Table: 4x2
+  Cell (0,0): 'Student 1'
+  Cell (0,1): 'USN'
+  Cell (1,0): 'Student 2'
+  Cell (1,1): 'USN'
+  Cell (2,0): 'Student 3'
+  Cell (2,1): 'USN'
+  Cell (3,0): 'Student 4'
+  Cell (3,1): 'USN'
+Paragraph text: 'Under the guidance of'
+  Run: 'U' | bold=None | size=152400 | font=Times New Roman
+  Run: 'nder the guidance of' | bold=None | size=152400 | font=Times New Roman
+Table: 1x1
+  Cell (0,0): 'Name of the Guide \nAffiliation\n'
+Paragraph text: ''
+Paragraph text: 'Bachelor of Engineering '
+  Run: 'Bachelor of Engineering' | bold=True | size=177800 | font=Times New Roman
+  Run: ' ' | bold=None | size=177800 | font=Times New Roman
+Paragraph text: '\t\tin'
+  Run: '\t' | bold=None | size=152400 | font=Times New Roman
+  Run: '\t' | bold=None | size=152400 | font=Times New Roman
+  Run: 'in' | bold=None | size=152400 | font=Times New Roman
+Paragraph text: 'Department of Computer Science and Engineering'
+  Run: 'Department of Computer Science and Engineering' | bold=True | size=177800 | font=Times New Roman
+Paragraph text: '2025-2026'
+  Run: '2025-2026' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+  Run: '' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'CERTIFICATE'
+  Run: 'CERTIFICATE' | bold=True | size=228600 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'Certified that the project work titled ‘Project Title’ is carried out by Student Name (USN), Student Name (USN), and Student Name (USN) who are bonafide students of RV College of Engineering, Bengaluru, in partial fulfilment for the award of degree of Bachelor of Engineering in Computer Science and Engineering of the Visvesvaraya Technological University, Belagavi during the academic year 2025-2026. It is certified that all corrections/suggestions indicated for the Internal Assessment have been incorporated in the report deposited in the departmental library. The report has been approved as it satisfies the academic requirements in respect of experiential learning work prescribed by the institution for the said degree.'
+  Run: 'Certified that the ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'project ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'work titled ' | bold=None | size=152400 | font=Times New Roman
+  Run: '‘' | bold=True | size=152400 | font=Times New Roman
+  Run: 'Project ' | bold=True | size=152400 | font=Times New Roman
+  Run: 'Title’' | bold=True | size=152400 | font=Times New Roman
+  Run: ' is carried out by ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'Student Name (USN), Student Name (USN), and Student Name (USN)' | bold=True | size=152400 | font=Times New Roman
+  Run: ' who are ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'bonafide' | bold=None | size=152400 | font=Times New Roman
+  Run: ' students of RV College of Engineering, Bengaluru, in partial fulfilment for the award of degree of ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'Bachelor of Engineering' | bold=True | size=152400 | font=Times New Roman
+  Run: ' ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'in Computer Science and Engineering' | bold=True | size=152400 | font=Times New Roman
+  Run: ' of the ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'Visvesvaraya' | bold=True | size=152400 | font=Times New Roman
+  Run: ' Technological University' | bold=True | size=152400 | font=Times New Roman
+  Run: ', ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'Belagavi' | bold=None | size=152400 | font=Times New Roman
+  Run: ' during the ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'academic ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'year 202' | bold=None | size=152400 | font=Times New Roman
+  Run: '5' | bold=None | size=152400 | font=Times New Roman
+  Run: '-202' | bold=None | size=152400 | font=Times New Roman
+  Run: '6' | bold=None | size=152400 | font=Times New Roman
+  Run: '. It is certified that all corrections/suggestions indicated for the Internal' | bold=None | size=152400 | font=Times New Roman
+  Run: ' Assessment have been incorporated in the report deposited in the departmental library. The report has been approved as it satisfies the academic requirements in respect of ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'experiential learning ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'work prescribed by the institution for the said degree.' | bold=None | size=152400 | font=Times New Roman
+Paragraph text: '  '
+  Run: '  ' | bold=None | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'Signature of Guide      \t\t\t\t\tSignature of Head of the Department            '
+  Run: 'Signature of Guide      ' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: 'Signature of Head of the Department           ' | bold=True | size=152400 | font=Times New Roman
+  Run: ' ' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: 'Guide Name\t\t\t\t\t\t\tDr. Shanta Rangaswamy                        '
+  Run: 'Guide Name' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '                        ' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'External Viva'
+  Run: 'External Viva' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: '\tName of Examiners\t\t\t\t\tSignature with Date'
+  Run: '\tName of Examiners' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\t' | bold=True | size=152400 | font=Times New Roman
+  Run: '\tSignature with Date' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: '1'
+  Run: '1' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: '2'
+  Run: '2' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+  Run: '' | bold=True | size=203200 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'DECLARATION'
+  Run: 'DECLARATION' | bold=True | size=203200 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'We, Student Names, students of second semester B.E., department of CSE, RV College of Engineering, Bengaluru, hereby declare that Experiential Learning (Lab) titled ‘Project Title’ has been carried out by us and submitted in partial fulfilment for the award of degree of Bachelor of Engineering in Computer Science and Engineering during the academic year 2025-26.  '
+  Run: 'We' | bold=None | size=152400 | font=Times New Roman
+  Run: ', Student Names' | bold=True | size=152400 | font=Times New Roman
+  Run: ',' | bold=True | size=152400 | font=Times New Roman
+  Run: ' students of ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'second semester' | bold=None | size=152400 | font=Times New Roman
+  Run: ' B.E., department of CSE, RV College of Engineering, Bengaluru, hereby declare that ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'Experiential Learning (Lab)' | bold=None | size=152400 | font=Times New Roman
+  Run: ' titled ' | bold=None | size=152400 | font=Times New Roman
+  Run: '‘' | bold=True | size=152400 | font=Times New Roman
+  Run: 'Project ' | bold=True | size=152400 | font=Times New Roman
+  Run: 'Title' | bold=True | size=152400 | font=Times New Roman
+  Run: '’' | bold=True | size=152400 | font=Times New Roman
+  Run: ' ' | bold=True | size=152400 | font=Times New Roman
+  Run: 'has been carried out by us and submitted in partial fulfilment for the award of degree of ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'Bachelor of Engineering' | bold=True | size=152400 | font=Times New Roman
+  Run: ' in ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'Computer Science and Engineering ' | bold=True | size=152400 | font=Times New Roman
+  Run: 'during the ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'academic ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'year 202' | bold=None | size=152400 | font=Times New Roman
+  Run: '5' | bold=None | size=152400 | font=Times New Roman
+  Run: '-2' | bold=None | size=152400 | font=Times New Roman
+  Run: '6' | bold=None | size=152400 | font=Times New Roman
+  Run: '.' | bold=None | size=152400 | font=Times New Roman
+  Run: '  ' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'We also declare that any Intellectual Property Rights generated out of this project carried out at RVCE will be the property of RV College of Engineering, Bengaluru and we will be one of the authors of the same.'
+  Run: 'We also declare that any Intellectual Property Rights generated out of this project carried out at RVCE will be the property of RV College of Engineering, Bengaluru and we will be one of the authors of the same.' | bold=None | size=152400 | font=Times New Roman
+Paragraph text: '['
+  Run: '[' | bold=None | size=12700 | font=None
+Paragraph text: ' '
+  Run: ' ' | bold=None | size=152400 | font=Times New Roman
+Paragraph text: 'Place: Bengaluru                                                  \t                   \t\t\t'
+  Run: 'Place: Bengaluru                                                  ' | bold=None | size=152400 | font=Times New Roman
+  Run: '\t                   ' | bold=None | size=152400 | font=Times New Roman
+  Run: '\t' | bold=None | size=152400 | font=Times New Roman
+  Run: '\t' | bold=None | size=152400 | font=Times New Roman
+  Run: '\t' | bold=None | size=152400 | font=Times New Roman
+Paragraph text: ' '
+  Run: ' ' | bold=None | size=152400 | font=Times New Roman
+Paragraph text: 'Date:'
+  Run: 'Date:' | bold=None | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: '              Name                                                                                            Signature '
+  Run: '              ' | bold=None | size=152400 | font=Times New Roman
+  Run: 'Name                                                                                            Signature' | bold=True | size=152400 | font=Times New Roman
+  Run: ' ' | bold=None | size=152400 | font=Times New Roman
+Paragraph text: '1. NAME 1 (USN)'
+  Run: '1. ' | bold=True | size=152400 | font=Times New Roman
+  Run: 'NAME 1 (USN)' | bold=None | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: 'Abstract '
+  Run: '' | bold=True | size=177800 | font=Times New Roman
+  Run: 'Abstract ' | bold=True | size=177800 | font=Times New Roman
+Paragraph text: '(One page only with 4 to 5 paragraphs)'
+  Run: '(One page only with 4 to 5 paragraphs)' | bold=None | size=177800 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'This page should highlight the significant contributions carried out in the major project'
+  Run: 'This page should highlight the significant contributions carried out in the major project' | bold=None | size=177800 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'Paragraph 1: should include the introduction to topic, work done in the field so far, gap to propose new idea, objectives.'
+  Run: 'Paragraph 1: should include the introduction to topic, work done in the field so far, gap to propose new idea, objectives.' | bold=None | size=177800 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'Paragraph 2 (if needed split the contents to two paragraphs): should include complete methodology, simulation tools used, hardware (if implemented) application of the project.'
+  Run: 'Paragraph 2 (if needed split the contents to two paragraphs): should include complete methodology, simulation tools used, ' | bold=None | size=177800 | font=Times New Roman
+  Run: 'hardware' | bold=None | size=177800 | font=Times New Roman
+  Run: ' (if implemented) application of the project' | bold=None | size=177800 | font=Times New Roman
+  Run: '.' | bold=None | size=177800 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'Paragraph 3: should include the results obtained, analysis of results and interpretation. Quantify the results and compare with the existing results from the literature.'
+  Run: 'Paragraph 3: should include the results obtained, analysis of results and interpretation. Quantify the results and compare with the existing results from the literature' | bold=None | size=177800 | font=Times New Roman
+  Run: '.' | bold=None | size=177800 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'Paragraph 4: should include conclusions drawn and the directions for the future work.'
+  Run: 'Paragraph 4: should include conclusions drawn and the directions for the future work' | bold=None | size=177800 | font=Times New Roman
+  Run: '.' | bold=None | size=177800 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: ''
+Paragraph text: 'Table of Contents'
+  Run: 'Table of Contents' | bold=True | size=177800 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'add page no'
+  Run: 'add page no' | bold=None | size=152400 | font=None
+Paragraph text: ''
+Paragraph text: 'Abstract'
+  Run: 'Abstract' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'Chapter 1: Introduction\n'
+  Run: 'Chapter 1: ' | bold=True | size=152400 | font=Times New Roman
+  Run: 'Introduction' | bold=True | size=152400 | font=Times New Roman
+  Run: '\n' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'Chapter 2: Solution Design'
+  Run: 'Chapter 2: ' | bold=True | size=152400 | font=Times New Roman
+  Run: 'Solution Design' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'Chapter 3: Implementation Details'
+  Run: 'Chapter 3: ' | bold=True | size=152400 | font=Times New Roman
+  Run: 'Implementation Details' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'Chapter 4: Results and Discussion'
+  Run: 'Chapter 4: ' | bold=True | size=152400 | font=Times New Roman
+  Run: 'Results and Discussion' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'Chapter 5: Conclusion and Future Scope'
+  Run: 'Chapter 5: ' | bold=True | size=152400 | font=Times New Roman
+  Run: 'Conclusion and Future Scope' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: ''
+Paragraph text: 'References '
+  Run: 'R' | bold=True | size=152400 | font=Times New Roman
+  Run: 'e' | bold=True | size=152400 | font=Times New Roman
+  Run: 'f' | bold=True | size=152400 | font=Times New Roman
+  Run: 'ere' | bold=True | size=152400 | font=Times New Roman
+  Run: 'n' | bold=True | size=152400 | font=Times New Roman
+  Run: 'ce' | bold=True | size=152400 | font=Times New Roman
+  Run: 's ' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: ''
+  Run: '' | bold=True | size=152400 | font=Times New Roman
+Paragraph text: ''

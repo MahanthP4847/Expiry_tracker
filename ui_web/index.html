@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expiry Tracker &amp; Inventory</title>
+  <style>
+    :root {
+      --bg-app: #FAF8F4;
+      --bg-sidebar: #F2EFE9;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F6F3EC;
+      --border: #E5DFD3;
+      --text: #1F2421;
+      --text-muted: #6C665D;
+      --accent: #2D6A4F;
+      --accent-hover: #1B4332;
+      --accent-soft: #E8F3EC;
+      --safe: #15803D;
+      --safe-bg: #DCFCE7;
+      --warn: #B45309;
+      --warn-bg: #FEF3C7;
+      --crit: #C2410C;
+      --crit-bg: #FFEDD5;
+      --exp: #B91C1C;
+      --exp-bg: #FEE2E2;
+      --olive: #3F6212;
+      --olive-bg: #ECFCCB;
+      --shadow: 0 1px 3px rgba(31, 36, 33, 0.04), 0 6px 20px rgba(31, 36, 33, 0.03);
+      --shadow-lg: 0 14px 36px rgba(31, 36, 33, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-app);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 248px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px 18px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 11px;
+      padding: 0 8px 24px;
+    }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center;
+      font-weight: 700; font-size: 16px;
+      box-shadow: 0 2px 8px rgba(45, 106, 79, 0.25);
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .brand span { font-size: 11.5px; color: var(--text-muted); }
+
+    .nav { display: flex; flex-direction: column; gap: 5px; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 11px;
+      padding: 11px 14px; border: none; border-radius: 10px;
+      background: transparent; color: var(--text-muted);
+      font-size: 14px; font-weight: 600; cursor: pointer; text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(45, 106, 79, 0.08); color: var(--text); }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: flex; flex-direction: column; gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .history-row { display: flex; gap: 8px; }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border-radius: 9px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 600; color: var(--text-muted);
+      cursor: pointer; user-select: none;
+    }
+    .switch {
+      position: relative; width: 36px; height: 20px; flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; border-radius: 999px;
+      background: #D4CEC2; transition: 0.2s ease; cursor: pointer;
+    }
+    .slider::before {
+      content: ""; position: absolute; left: 3px; top: 3px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #fff; transition: 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(16px); }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 16px; border-radius: 9px; border: 1px solid transparent;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s ease; font-family: inherit;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-card); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-warn { background: var(--warn-bg); color: var(--warn); }
+    .btn-warn:hover { background: #FDE68A; }
+    .btn-danger { background: var(--exp-bg); color: var(--exp); }
+    .btn-danger:hover { background: #FECACA; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 7px; }
+    .btn-full { width: 100%; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    input, select, textarea {
+      font-family: inherit; font-size: 13.5px; color: var(--text);
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 9px; padding: 9px 12px; outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    /* Main Content */
+    .main { flex: 1; overflow-y: auto; padding: 28px 36px; }
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 22px; gap: 16px;
+    }
+    .page-title { font-size: 24px; font-weight: 700; letter-spacing: -0.3px; }
+    .page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px 22px; box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; color: var(--text); }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    .grid-hero { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; }
+    .kpi-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      display: grid; place-items: center;
+    }
+    .kpi-icon svg { width: 17px; height: 17px; }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 25px; font-weight: 700; margin: 10px 0 4px; letter-spacing: -0.3px; }
+    .kpi-sub { font-size: 12.5px; color: var(--text-muted); }
+
+    /* Impact Bar */
+    .impact-bar {
+      height: 28px; border-radius: 8px; overflow: hidden;
+      display: flex; background: var(--bg-subtle); margin-bottom: 12px;
+    }
+    .impact-seg {
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 11.5px; font-weight: 700; transition: width 0.3s ease;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 12.5px; color: var(--text-muted); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+    /* Lists & Progress */
+    .list-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 14px; border-radius: 10px;
+      background: var(--bg-subtle); margin-bottom: 8px; gap: 12px;
+    }
+    .list-row:last-child { margin-bottom: 0; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+    }
+    .badge-Safe { background: var(--safe-bg); color: var(--safe); }
+    .badge-Warning { background: var(--warn-bg); color: var(--warn); }
+    .badge-Critical { background: var(--crit-bg); color: var(--crit); }
+    .badge-Expired { background: var(--exp-bg); color: var(--exp); }
+
+    .progress-track { height: 7px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Inventory Controls & Table */
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 240px; max-width: 380px; }
+    .search-wrap input { width: 100%; padding-left: 36px; }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    .autocomplete-box {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 30;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: var(--shadow-lg); overflow: hidden; display: none;
+    }
+    .ac-item {
+      padding: 9px 12px; font-size: 13px; cursor: pointer;
+      display: flex; justify-content: space-between;
+    }
+    .ac-item:hover { background: var(--accent-soft); }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .pill {
+      padding: 6px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--text-muted); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .pill:hover { background: var(--bg-subtle); color: var(--text); }
+    .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; font-size: 11.5px; font-weight: 700;
+      color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px;
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+    }
+    td { padding: 13px 14px; border-bottom: 1px solid var(--bg-subtle); font-size: 13.5px; vertical-align: middle; }
+    tr.inv-row { cursor: pointer; transition: background 0.12s ease; }
+    tr.inv-row:hover { background: var(--bg-subtle); }
+
+    /* Slide-over Detail Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(31, 36, 33, 0.28);
+      display: none; justify-content: flex-end; z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 440px; max-width: 92vw; height: 100%;
+      background: var(--bg-card); border-left: 1px solid var(--border);
+      padding: 26px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: -8px 0 32px rgba(31, 36, 33, 0.12);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(31, 36, 33, 0.35);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 680px; max-width: 100%; max-height: 90vh; overflow-y: auto;
+      background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border);
+      padding: 26px; box-shadow: var(--shadow-lg);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+    .presets-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+    .preset-chip {
+      padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-subtle); font-size: 12px; cursor: pointer;
+    }
+    .preset-chip:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 90;
+      background: var(--text); color: #fff; padding: 12px 18px;
+      border-radius: 10px; font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-lg); display: none;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">ET</div>
+      <div>
+        <h1>Expiry Tracker</h1>
+        <span>Supermarket POS &amp; Inventory</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Overview
+      </button>
+      <button class="nav-btn" data-tab="inventory" onclick="switchTab('inventory')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        Inventory
+      </button>
+      <button class="nav-btn" data-tab="analytics" onclick="switchTab('analytics')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+        Analytics
+      </button>
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        Settings &amp; Logs
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-primary btn-full" onclick="openItemModal(null)">+ Add New Item</button>
+      <div class="history-row">
+        <button id="btnUndo" class="btn btn-secondary btn-sm btn-full" onclick="doUndo()">Undo</button>
+        <button id="btnRedo" class="btn btn-secondary btn-sm btn-full" onclick="doRedo()">Redo</button>
+      </div>
+      <label class="toggle-row" title="Toggle DSA concept notes across pages">
+        <span>Show DSA Concepts</span>
+        <span class="switch">
+          <input type="checkbox" id="dsaToggle" onchange="toggleDsaConcepts(this.checked)" />
+          <span class="slider"></span>
+        </span>
+      </label>
+    </div>
+  </aside>
+
+  <main class="main" id="mainView"></main>
+
+  <!-- Slide-Over Detail Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="if(event.target===this) closeDrawer()">
+    <div class="drawer" id="drawerContent"></div>
+  </div>
+
+  <!-- Add / Edit Item Modal -->
+  <div class="modal-backdrop" id="itemModalBackdrop" onclick="if(event.target===this) closeItemModal()">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 id="modalTitle" style="font-size:19px;">Add New Item</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeItemModal()">Close</button>
+      </div>
+      <div id="presetsSection">
+        <div style="font-size:12px;color:var(--text-muted);margin-top:10px;font-weight:600;">Quick Fill Templates</div>
+        <div class="presets-wrap" id="presetsWrap"></div>
+      </div>
+      <form id="itemForm" onsubmit="submitItemForm(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Item Name *</label>
+            <input id="fName" required placeholder="e.g. Fresh Milk 1L" />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <input id="fCategory" value="Grocery" placeholder="Grocery, Medicine..." />
+          </div>
+          <div class="form-group">
+            <label>Item Type</label>
+            <select id="fType" onchange="syncUnitsByType()">
+              <option value="Solid">Solid</option>
+              <option value="Liquid">Liquid</option>
+              <option value="Piece">Piece</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Unit</label>
+            <select id="fUnit">
+              <option value="kg">kg</option>
+              <option value="g">g</option>
+              <option value="L">L</option>
+              <option value="ml">ml</option>
+              <option value="Piece">Piece</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Purchase Date</label>
+            <input id="fPurchaseDate" type="date" />
+          </div>
+          <div class="form-group">
+            <label>Mfg Date (Optional)</label>
+            <input id="fMfgDate" type="date" />
+          </div>
+          <div class="form-group">
+            <label>Shelf Life Value</label>
+            <input id="fShelfVal" type="number" min="1" value="30" required />
+          </div>
+          <div class="form-group">
+            <label>Shelf Life Unit</label>
+            <select id="fShelfUnit">
+              <option value="Days">Days</option>
+              <option value="Months">Months</option>
+              <option value="Years">Years</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Quantity Purchased</label>
+            <input id="fQty" type="number" step="0.01" min="0.01" value="1" required />
+          </div>
+          <div class="form-group">
+            <label>Cost Price Per Unit (₹)</label>
+            <input id="fPrice" type="number" step="0.01" min="0" value="50" required />
+          </div>
+          <div class="form-group">
+            <label>Selling Price Per Unit (₹)</label>
+            <input id="fSellPrice" type="number" step="0.01" min="0" value="60" />
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <input id="fNotes" placeholder="Optional storage notes" />
+          </div>
+          <div class="form-group">
+            <label>Favorite</label>
+            <select id="fFav">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
+          <button type="button" class="btn btn-secondary" onclick="closeItemModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Item</button>
+        </div>
+        <div id="modalDsaFooter" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted);line-height:1.55;">
+          <strong style="color:var(--accent);">DSA Concepts Used:</strong>
+          Dynamic Array (<code>realloc</code>) &amp; Doubly Linked List (insertion/update) • Open Hashing (ID generation &amp; O(1) lookup) • Trie (live name indexing) • Linked Undo/Redo Stacks (state snapshot) • Priority Deque &amp; Graph Vertex sync.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quantity Prompt Modal -->
+  <div class="modal-backdrop" id="qtyModalBackdrop" onclick="if(event.target===this) closeQtyModal()">
+    <div class="modal" style="width:380px;">
+      <h3 id="qtyModalTitle" style="font-size:17px;margin-bottom:6px;">Log Usage</h3>
+      <p id="qtyModalDesc" style="font-size:13px;color:var(--text-muted);margin-bottom:14px;"></p>
+      <input id="qtyInput" type="number" step="0.01" min="0.01" style="width:100%;" />
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+        <button class="btn btn-secondary" onclick="closeQtyModal()">Cancel</button>
+        <button id="qtyConfirmBtn" class="btn btn-primary" onclick="confirmQtyAction()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sell Item Modal -->
+  <div class="modal-backdrop" id="sellModalBackdrop" onclick="if(event.target===this) closeSellModal()">
+    <div class="modal" style="width:420px;">
+      <h3 id="sellModalTitle" style="font-size:17px;margin-bottom:6px;">Sell Item</h3>
+      <p id="sellModalDesc" style="font-size:13px;color:var(--text-muted);margin-bottom:14px;"></p>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>Quantity Sold</label>
+        <input id="sellQtyInput" type="number" step="0.01" min="0.01" oninput="updateSellPreview()" />
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>Discount (₹)</label>
+        <input id="sellDiscInput" type="number" step="0.01" min="0" value="0" oninput="updateSellPreview()" />
+      </div>
+      <div id="sellPreview" style="padding:10px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13.5px;">Net Sale: ₹0.00</div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+        <button class="btn btn-secondary" onclick="closeSellModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmSell()">Complete Sale</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Restock Item Modal -->
+  <div class="modal-backdrop" id="restockModalBackdrop" onclick="if(event.target===this) closeRestockModal()">
+    <div class="modal" style="width:400px;">
+      <h3 id="restockModalTitle" style="font-size:17px;margin-bottom:6px;">Restock Item</h3>
+      <p id="restockModalDesc" style="font-size:13px;color:var(--text-muted);margin-bottom:14px;"></p>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>Add Quantity</label>
+        <input id="restockQtyInput" type="number" step="0.01" min="0.01" value="10" />
+      </div>
+      <div class="form-group">
+        <label>Updated Cost Price (₹, optional)</label>
+        <input id="restockCostInput" type="number" step="0.01" min="0" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+        <button class="btn btn-secondary" onclick="closeRestockModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmRestock()">Restock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk CSV Import Modal -->
+  <div class="modal-backdrop" id="importModalBackdrop" onclick="if(event.target===this) closeImportModal()">
+    <div class="modal" style="width:640px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:18px;">Bulk Import Grocery Stock (CSV)</h3>
+        <button class="btn btn-secondary btn-sm" onclick="loadSampleCsv()">Load Sample CSV</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
+        Format: <code>Name,Category,Type,Unit,ShelfLifeVal,ShelfLifeUnit,Qty,CostPrice,SellingPrice,Notes</code>
+      </p>
+      <input type="file" accept=".csv,.txt" onchange="readCsvFile(event)" style="margin-bottom:10px;width:100%;" />
+      <textarea id="importCsvText" rows="8" style="width:100%;font-family:Consolas,monospace;font-size:12px;" placeholder="Paste CSV rows here..."></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+        <button class="btn btn-secondary" onclick="closeImportModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmImportCsv()">Import Stock</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PRESETS = [
+      { name: "Fresh Milk 1L", category: "Grocery", type: "Liquid", unit: "L", shelfVal: 7, shelfUnit: "Days", price: 65 },
+      { name: "Whole Wheat Bread", category: "Grocery", type: "Piece", unit: "Piece", shelfVal: 5, shelfUnit: "Days", price: 45 },
+      { name: "Fresh Eggs (Dozen)", category: "Grocery", type: "Piece", unit: "Piece", shelfVal: 14, shelfUnit: "Days", price: 80 },
+      { name: "Paracetamol Tablets", category: "Medicine", type: "Piece", unit: "Piece", shelfVal: 2, shelfUnit: "Years", price: 40 },
+      { name: "Apples (Red)", category: "Grocery", type: "Solid", unit: "kg", shelfVal: 15, shelfUnit: "Days", price: 180 },
+      { name: "Moisturizing Cream", category: "Cosmetics", type: "Solid", unit: "g", shelfVal: 18, shelfUnit: "Months", price: 250 },
+      { name: "Tomato Ketchup", category: "Grocery", type: "Liquid", unit: "ml", shelfVal: 12, shelfUnit: "Months", price: 120 },
+    ];
+
+    const storedDsa = localStorage.getItem("showDsaConcepts");
+    let state = {
+      tab: "overview",
+      statusFilter: "All",
+      searchQuery: "",
+      sortField: "ExpiryDate",
+      sortAsc: 1,
+      editingId: null,
+      qtyAction: null,
+      showDsa: storedDsa === null ? true : storedDsa === "true",
+    };
+
+    document.getElementById("dsaToggle").checked = state.showDsa;
+    document.getElementById("modalDsaFooter").style.display = state.showDsa ? "block" : "none";
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closeDrawer();
+        closeItemModal();
+        closeQtyModal();
+      }
+    });
+
+    function toggleDsaConcepts(checked) {
+      state.showDsa = checked;
+      localStorage.setItem("showDsaConcepts", String(checked));
+      document.getElementById("modalDsaFooter").style.display = checked ? "block" : "none";
+      switchTab(state.tab);
+    }
+
+    async function api(path, body = null) {
+      const opts = body !== null
+        ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+        : { method: "GET" };
+      const res = await fetch(path, opts);
+      return await res.json();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    function fmtMoney(v) {
+      return "₹" + Number(v || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function updateHistoryButtons(dash) {
+      const u = document.getElementById("btnUndo");
+      const r = document.getElementById("btnRedo");
+      u.textContent = `Undo (${dash.undo_depth || 0})`;
+      r.textContent = `Redo (${dash.redo_depth || 0})`;
+      u.disabled = !(dash.undo_depth > 0);
+      r.disabled = !(dash.redo_depth > 0);
+    }
+
+    function renderDsaFooter(items) {
+      if (!state.showDsa) return "";
+      const chips = items.map(([name, desc]) => `
+        <div style="padding:10px 12px;border-radius:10px;background:var(--bg-subtle);font-size:12.5px;line-height:1.45;">
+          <strong style="color:var(--accent);">${name}</strong>
+          <div style="color:var(--text-muted);margin-top:2px;">${desc}</div>
+        </div>
+      `).join("");
+      return `
+        <div class="card" style="margin-top:20px;">
+          <div class="card-title" style="font-size:13.5px;color:var(--text-muted);margin-bottom:10px;">DSA Concepts Used on This Page (C99 Engine)</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">${chips}</div>
+        </div>
+      `;
+    }
+
+    async function doUndo() {
+      const res = await api("/api/undo", {});
+      showToast(res.message);
+      switchTab(state.tab);
+    }
+
+    async function doRedo() {
+      const res = await api("/api/redo", {});
+      showToast(res.message);
+      switchTab(state.tab);
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      if (tab === "overview") renderOverview();
+      else if (tab === "inventory") renderInventory();
+      else if (tab === "analytics") renderAnalytics();
+      else if (tab === "settings") renderSettings();
+    }
+
+    function buildDonutSvg(dash) {
+      const counts = [
+        { label: "Safe", val: dash.safe_count || 0, color: "#15803D" },
+        { label: "Warning", val: dash.warning_count || 0, color: "#B45309" },
+        { label: "Critical", val: dash.critical_count || 0, color: "#C2410C" },
+        { label: "Expired", val: dash.expired_count || 0, color: "#B91C1C" },
+      ];
+      const total = counts.reduce((s, c) => s + c.val, 0);
+      const r = 42, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const arcs = total > 0
+        ? counts.filter(c => c.val > 0).map(c => {
+            const len = (c.val / total) * circ;
+            const arc = `<circle cx="56" cy="56" r="${r}" fill="none" stroke="${c.color}" stroke-width="14" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 56 56)" />`;
+            offset += len;
+            return arc;
+          }).join("")
+        : `<circle cx="56" cy="56" r="${r}" fill="none" stroke="#E5DFD3" stroke-width="14" />`;
+
+      return `
+        <div style="display:flex;align-items:center;gap:18px;">
+          <svg width="112" height="112" viewBox="0 0 112 112" style="flex-shrink:0;">
+            ${arcs}
+            <text x="56" y="54" text-anchor="middle" font-size="18" font-weight="700" fill="#1F2421">${total}</text>
+            <text x="56" y="70" text-anchor="middle" font-size="10" fill="#6C665D">Items</text>
+          </svg>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;width:100%;">
+            ${counts.map(c => `
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span><span class="dot" style="background:${c.color};"></span>${c.label}</span>
+                <strong>${c.val}</strong>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    async function renderOverview() {
+      const dash = await api("/api/dashboard");
+      updateHistoryButtons(dash);
+
+      const saved = dash.total_consumed || 0;
+      const active = dash.total_value || 0;
+      const wasted = dash.total_wasted || 0;
+      const tot = saved + active + wasted;
+      const sPct = tot > 0 ? (saved / tot) * 100 : 0;
+      const aPct = tot > 0 ? (active / tot) * 100 : 0;
+      const wPct = tot > 0 ? (wasted / tot) * 100 : 0;
+
+      const fefoHtml = (dash.fefo_top || []).length
+        ? dash.fefo_top.map(it => {
+            const isExp = it.days_left < 0 || it.status === "Expired";
+            const dTxt = isExp ? "Expired" : `${it.days_left}d left`;
+            const safeName = it.name.replace(/'/g, "\\'");
+            const actionBtn = isExp
+              ? `<button class="btn btn-danger btn-sm" onclick="disposeItem('${it.id}','${safeName}',${it.qty_remaining},'${it.unit}')">Dispose</button>`
+              : `<button class="btn btn-primary btn-sm" onclick="openSellModal('${it.id}','${safeName}',${it.qty_remaining},'${it.unit}',${it.selling_price || 0})">Sell</button>`;
+            return `
+              <div class="list-row">
+                <div>
+                  <div style="font-weight:700;font-size:13.5px;">${it.name}</div>
+                  <div style="font-size:12px;color:var(--text-muted);">${it.category} • ${it.qty_remaining} ${it.unit}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span class="badge badge-${it.status}">${dTxt}</span>
+                  ${actionBtn}
+                </div>
+              </div>`;
+          }).join("")
+        : `<div style="color:var(--text-muted);font-size:13px;">No items in inventory yet.</div>`;
+
+      const budHtml = (dash.budgets || []).length
+        ? dash.budgets.slice(0, 6).map(b => {
+            const over = b.limit > 0 && b.spent > b.limit;
+            const pct = b.limit > 0 ? Math.min((b.spent / b.limit) * 100, 100) : 0;
+            const col = over ? "var(--exp)" : "var(--safe)";
+            return `
+              <div style="margin-bottom:14px;">
+                <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;">
+                  <span>${b.category}</span>
+                  <span style="color:${b.limit > 0 ? col : 'var(--text-muted)'}">${fmtMoney(b.spent)} / ${b.limit > 0 ? fmtMoney(b.limit) : "No limit"}</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${pct}%;background:${col};"></div>
+                </div>
+              </div>`;
+          }).join("")
+        : `<div style="color:var(--text-muted);font-size:13px;">No budgets configured.</div>`;
+
+      document.getElementById("mainView").innerHTML = `
+        <div class="page-header">
+          <div>
+            <div class="page-title">Overview</div>
+            <div class="page-subtitle">${dash.item_count} tracked items • ${dash.encryption_enabled ? "Encrypted Storage" : "Standard Storage"}</div>
+          </div>
+          <button class="btn btn-primary" onclick="openItemModal(null)">+ Add Item</button>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <div class="kpi-top">
+              <span class="kpi-label">Active Stock</span>
+              <span class="kpi-icon" style="background:var(--safe-bg);color:var(--safe);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg></span>
+            </div>
+            <div class="kpi-value" style="color:var(--safe);">${fmtMoney(active)}</div>
+            <div class="kpi-sub">Retail: ${fmtMoney(dash.net_stock_value_retail || 0)} • ${dash.safe_count} safe</div>
+          </div>
+          <div class="card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Invested</span>
+              <span class="kpi-icon" style="background:var(--olive-bg);color:var(--olive);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9 10h6"/></svg></span>
+            </div>
+            <div class="kpi-value" style="color:var(--olive);">${fmtMoney(dash.total_spent)}</div>
+            <div class="kpi-sub">${dash.item_count} total records</div>
+          </div>
+          <div class="card">
+            <div class="kpi-top">
+              <span class="kpi-label">Money Saved</span>
+              <span class="kpi-icon" style="background:var(--accent-soft);color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </div>
+            <div class="kpi-value" style="color:var(--accent);">${fmtMoney(saved)}</div>
+            <div class="kpi-sub">Consumed before expiry</div>
+          </div>
+          <div class="card">
+            <div class="kpi-top">
+              <span class="kpi-label">Money Wasted</span>
+              <span class="kpi-icon" style="background:var(--exp-bg);color:var(--exp);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+            </div>
+            <div class="kpi-value" style="color:var(--exp);">${fmtMoney(wasted)}</div>
+            <div class="kpi-sub">${(dash.wastage_pct || 0).toFixed(1)}% wastage • At-risk: ${fmtMoney(dash.at_risk_value || 0)}</div>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <div class="kpi-label">Net Revenue</div>
+            <div class="kpi-value" style="color:var(--accent);">${fmtMoney(dash.net_revenue || 0)}</div>
+            <div class="kpi-sub">COGS: ${fmtMoney(dash.cogs || 0)}</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Total Amount Used</div>
+            <div class="kpi-value" style="color:var(--olive);">${fmtMoney(dash.total_amount_used || 0)}</div>
+            <div class="kpi-sub">COGS + Internal Consumption</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Gross Profit</div>
+            <div class="kpi-value" style="color:var(--safe);">${fmtMoney(dash.gross_profit || 0)}</div>
+            <div class="kpi-sub">Margin: ${(dash.gross_margin_pct || 0).toFixed(1)}%</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Net Operating Profit</div>
+            <div class="kpi-value" style="color:${(dash.net_operating_profit || 0) >= 0 ? 'var(--safe)' : 'var(--exp)'};">${fmtMoney(dash.net_operating_profit || 0)}</div>
+            <div class="kpi-sub">Adjusted for wastage (${(dash.wastage_pct || 0).toFixed(1)}%)</div>
+          </div>
+        </div>
+
+        <div class="grid-hero">
+          <div class="card">
+            <div class="card-title">Financial Impact Breakdown</div>
+            <div class="impact-bar">
+              ${sPct > 1 ? `<div class="impact-seg" style="width:${sPct}%;background:var(--safe);">${sPct >= 10 ? `Saved ${sPct.toFixed(0)}%` : ""}</div>` : ""}
+              ${aPct > 1 ? `<div class="impact-seg" style="width:${aPct}%;background:var(--warn);">${aPct >= 10 ? `Active ${aPct.toFixed(0)}%` : ""}</div>` : ""}
+              ${wPct > 1 ? `<div class="impact-seg" style="width:${wPct}%;background:var(--exp);">${wPct >= 10 ? `Wasted ${wPct.toFixed(0)}%` : ""}</div>` : ""}
+            </div>
+            <div class="legend">
+              <span><span class="dot" style="background:var(--safe);"></span>Saved (${sPct.toFixed(1)}%)</span>
+              <span><span class="dot" style="background:var(--warn);"></span>Active Stock (${aPct.toFixed(1)}%)</span>
+              <span><span class="dot" style="background:var(--exp);"></span>Wasted (${wPct.toFixed(1)}%)</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Stock Health</div>
+            ${buildDonutSvg(dash)}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Sell First (Expiring Soonest)</div>
+            ${fefoHtml}
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <div class="card-title" style="margin-bottom:0;">Category Budgets</div>
+              <button class="btn btn-secondary btn-sm" onclick="switchTab('settings')">Manage</button>
+            </div>
+            ${budHtml}
+          </div>
+        </div>
+
+        ${renderDsaFooter([
+          ["Binary Min-Heap (FEFO)", "Extracts soonest-expiring items in O(K log N) for Use First alerts."],
+          ["Inventory & Item ADTs", "Dynamic arrays & Doubly Linked List store and aggregate stock metrics."],
+          ["Linked Undo / Redo Stacks", "Tracks multi-level operation history depth in the sidebar."],
+          ["Splay Tree Cache", "Keeps the most recently accessed item splayed at the cache root."]
+        ])}
+      `;
+    }
+
+    async function renderInventory() {
+      const dash = await api("/api/dashboard");
+      updateHistoryButtons(dash);
+
+      document.getElementById("mainView").innerHTML = `
+        <div class="page-header">
+          <div>
+            <div class="page-title">Inventory</div>
+            <div class="page-subtitle">Click any item to view details, predictions, or log usage</div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-secondary" onclick="openImportModal()">Import CSV</button>
+            <button class="btn btn-secondary" onclick="exportBill()">Export Bill</button>
+            <button class="btn btn-primary" onclick="openItemModal(null)">+ Add Item</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="invSearch" value="${state.searchQuery}" placeholder="Search items by name, category, or ID..." oninput="onSearchInput(this.value)" onblur="setTimeout(()=>{const b=document.getElementById('acBox');if(b)b.style.display='none';},180)" />
+            <div class="autocomplete-box" id="acBox"></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="invSort" onchange="state.sortField=this.value; loadInventoryRows();">
+              <option value="ExpiryDate" ${state.sortField==="ExpiryDate"?"selected":""}>Sort: Expiry Date</option>
+              <option value="Name" ${state.sortField==="Name"?"selected":""}>Sort: Name</option>
+              <option value="Category" ${state.sortField==="Category"?"selected":""}>Sort: Category</option>
+              <option value="Cost" ${state.sortField==="Cost"?"selected":""}>Sort: Total Cost</option>
+              <option value="Quantity" ${state.sortField==="Quantity"?"selected":""}>Sort: Quantity</option>
+            </select>
+            <button id="btnSortDir" class="btn btn-secondary btn-sm" onclick="state.sortAsc=state.sortAsc?0:1;this.textContent=state.sortAsc?'↑ Asc':'↓ Desc';loadInventoryRows();">
+              ${state.sortAsc ? "↑ Asc" : "↓ Desc"}
+            </button>
+          </div>
+        </div>
+
+        <div class="pills" id="statusPills"></div>
+
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Remaining</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+                <th style="text-align:right;">Quick Action</th>
+              </tr>
+            </thead>
+            <tbody id="invTbody"></tbody>
+          </table>
+        </div>
+
+        ${renderDsaFooter([
+          ["Trie (Prefix Tree)", "Powers instant search-as-you-type autocomplete suggestions."],
+          ["Heap Sort & DLL Merge Sort", "Sorts inventory records in O(N log N) by Expiry, Name, Cost, or Qty."],
+          ["Open Hashing (Chaining)", "O(1) Item ID lookup when opening the detail drawer or logging usage."],
+          ["Splay Tree & Pairing Graph", "Splays viewed items to root and shows paired neighbors via Adjacency List."],
+          ["Undo/Redo Stacks & Deque", "Supports Delete/Consume/Waste undo and urgent vs routine restock order."]
+        ])}
+      `;
+      loadInventoryRows();
+    }
+
+    async function onSearchInput(val) {
+      state.searchQuery = val;
+      const box = document.getElementById("acBox");
+      if (val.trim().length > 0) {
+        const res = await api(`/api/autocomplete?prefix=${encodeURIComponent(val.trim())}`);
+        const matches = res.matches || [];
+        if (matches.length) {
+          box.innerHTML = matches.slice(0, 5).map(m =>
+            `<div class="ac-item" onmousedown="pickSuggestion('${m.name.replace(/'/g,"\\'")}')"><span>${m.name}</span><span style="color:var(--text-muted);font-size:12px;">${m.category}</span></div>`
+          ).join("");
+          box.style.display = "block";
+        } else {
+          box.style.display = "none";
+        }
+      } else {
+        box.style.display = "none";
+      }
+      loadInventoryRows();
+    }
+
+    function pickSuggestion(name) {
+      state.searchQuery = name;
+      const inp = document.getElementById("invSearch");
+      if (inp) inp.value = name;
+      const box = document.getElementById("acBox");
+      if (box) box.style.display = "none";
+      loadInventoryRows();
+    }
+
+    async function loadInventoryRows() {
+      const data = await api(`/api/inventory?q=${encodeURIComponent(state.searchQuery)}&status=${encodeURIComponent(state.statusFilter)}&sort=${encodeURIComponent(state.sortField)}&asc=${state.sortAsc}`);
+      const c = data.counts || {};
+      const pills = [
+        ["All", `All (${c.all || 0})`],
+        ["Expired", `Expired (${c.expired || 0})`],
+        ["Critical", `Critical (${c.critical || 0})`],
+        ["Warning", `Warning (${c.warning || 0})`],
+        ["Safe", `Safe (${c.safe || 0})`],
+        ["Favorites", `Favorites (${c.favorites || 0})`],
+      ];
+      document.getElementById("statusPills").innerHTML = pills.map(([k, lbl]) =>
+        `<button class="pill ${state.statusFilter===k?"active":""}" onclick="state.statusFilter='${k}';loadInventoryRows();">${lbl}</button>`
+      ).join("");
+
+      const items = data.items || [];
+      const tbody = document.getElementById("invTbody");
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:36px;">No matching items found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = items.map(it => {
+        const isExp = it.days_left < 0 || it.status === "Expired";
+        const dTxt = isExp ? `Expired (${Math.abs(it.days_left)}d ago)` : `${it.days_left}d left`;
+        const star = it.is_favorite ? `<span style="color:var(--warn);margin-right:4px;">★</span>` : "";
+        const pct = it.qty_purchased > 0 ? Math.min(100, Math.max(0, (it.qty_remaining / it.qty_purchased) * 100)) : 0;
+        const barCol = pct <= 15 ? "var(--exp)" : pct <= 40 ? "var(--warn)" : "var(--safe)";
+        const safeName = it.name.replace(/'/g, "\\'");
+        const actionBtn = isExp
+          ? `<button class="btn btn-danger btn-sm" onclick="disposeItem('${it.id}','${safeName}',${it.qty_remaining},'${it.unit}')">Dispose</button>`
+          : `<button class="btn btn-primary btn-sm" onclick="openSellModal('${it.id}','${safeName}',${it.qty_remaining},'${it.unit}',${it.selling_price || it.price_per_unit})">Sell</button>`;
+        return `
+          <tr class="inv-row" onclick="openDrawer('${it.id}')">
+            <td>
+              <div style="font-weight:700;">${star}${it.name}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${it.id} • ${fmtMoney(it.price_per_unit)}/${it.unit}</div>
+            </td>
+            <td>${it.category}</td>
+            <td style="min-width:130px;">
+              <div><strong>${it.qty_remaining.toFixed(2)}</strong> <span style="color:var(--text-muted);font-size:12px;">/ ${it.qty_purchased.toFixed(2)} ${it.unit}</span></div>
+              <div class="progress-track" style="height:4px;margin-top:5px;"><div class="progress-fill" style="width:${pct}%;background:${barCol};"></div></div>
+            </td>
+            <td>${it.expiry_date}</td>
+            <td><span class="badge badge-${it.status}">${dTxt}</span></td>
+            <td style="text-align:right;" onclick="event.stopPropagation()">
+              ${actionBtn}
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    async function openDrawer(id) {
+      const res = await api(`/api/item?id=${encodeURIComponent(id)}`);
+      if (!res.ok) return;
+      const it = res.item;
+      const dTxt = it.days_left < 0 ? `Expired ${Math.abs(it.days_left)} days ago` : `${it.days_left} days left`;
+      const depHtml = it.has_depletion
+        ? `<div style="padding:12px;border-radius:10px;background:${it.spoils_before_use ? 'var(--crit-bg)' : 'var(--safe-bg)'};color:${it.spoils_before_use ? 'var(--crit)' : 'var(--safe)'};font-size:13px;font-weight:600;">
+            ${it.spoils_before_use ? `Warning: Estimated depletion (${it.depletion_date}) is after expiry (${it.expiry_date}).` : `On track: Estimated depletion (${it.depletion_date}) is before expiry.`}
+           </div>`
+        : "";
+      const nbrs = (res.neighbors || []).length
+        ? `<div><div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">FREQUENTLY PAIRED WITH</div>
+           <div style="display:flex;flex-wrap:wrap;gap:6px;">${res.neighbors.map(n => `<button class="btn btn-secondary btn-sm" onclick="openDrawer('${n.id}')">${n.name}</button>`).join("")}</div></div>`
+        : "";
+
+      document.getElementById("drawerContent").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:start;">
+          <div>
+            <div style="font-size:12px;color:var(--text-muted);font-weight:700;">${it.id} • ${it.category}</div>
+            <h2 style="font-size:21px;margin-top:4px;">${it.name}</h2>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="closeDrawer()">Close</button>
+        </div>
+        <div><span class="badge badge-${it.status}">${it.status} • ${dTxt}</span></div>
+
+        <div class="card" style="background:var(--bg-subtle);padding:14px;box-shadow:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;">
+            <div><div style="color:var(--text-muted);font-size:11.5px;">Remaining Stock</div><strong>${it.qty_remaining.toFixed(2)} / ${it.qty_purchased.toFixed(2)} ${it.unit}</strong></div>
+            <div><div style="color:var(--text-muted);font-size:11.5px;">Total Investment</div><strong>${fmtMoney(it.total_cost)}</strong></div>
+            <div><div style="color:var(--text-muted);font-size:11.5px;">Purchase Date</div><strong>${it.purchase_date}</strong></div>
+            <div><div style="color:var(--text-muted);font-size:11.5px;">Expiry Date</div><strong>${it.expiry_date}</strong></div>
+            <div><div style="color:var(--text-muted);font-size:11.5px;">Consumed</div><strong>${it.qty_consumed.toFixed(2)} ${it.unit}</strong></div>
+            <div><div style="color:var(--text-muted);font-size:11.5px;">Wasted</div><strong>${it.qty_wasted.toFixed(2)} ${it.unit}</strong></div>
+          </div>
+          ${it.notes ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-muted);">Notes: ${it.notes}</div>` : ""}
+        </div>
+
+        ${depHtml}
+        ${nbrs}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;">
+          ${(it.days_left < 0 || it.status === "Expired")
+            ? `<button class="btn btn-danger" onclick="disposeItem('${it.id}','${it.name.replace(/'/g,"\\'")}',${it.qty_remaining},'${it.unit}')">Dispose Expired</button>`
+            : `<button class="btn btn-primary" onclick="openSellModal('${it.id}','${it.name.replace(/'/g,"\\'")}',${it.qty_remaining},'${it.unit}',${it.selling_price || it.price_per_unit})">Sell Item</button>`}
+          <button class="btn btn-secondary" onclick="openRestockModal('${it.id}','${it.name.replace(/'/g,"\\'")}', '${it.unit}', ${it.price_per_unit})">Restock</button>
+          <button class="btn btn-warn" onclick="openQtyModal('${it.id}','waste','${it.name.replace(/'/g,"\\'")}',${it.qty_remaining},'${it.unit}')">Log Waste</button>
+          <button class="btn btn-secondary" onclick="closeDrawer();openItemModal('${it.id}')">Edit Item</button>
+          <button class="btn btn-secondary" onclick="toggleFav('${it.id}')">${it.is_favorite ? "Remove Favorite" : "Mark Favorite"}</button>
+          <button class="btn btn-secondary" onclick="closeDrawer();openCloneModal('${it.id}')">Clone Item</button>
+          <button class="btn btn-danger" onclick="deleteItem('${it.id}')">Delete</button>
+        </div>
+      `;
+      document.getElementById("drawerBackdrop").classList.add("open");
+    }
+
+    function closeDrawer() { document.getElementById("drawerBackdrop").classList.remove("open"); }
+
+    async function toggleFav(id) {
+      await api("/api/favorite", { id });
+      openDrawer(id);
+      if (state.tab === "inventory") loadInventoryRows();
+    }
+
+    async function deleteItem(id) {
+      if (!confirm(`Delete ${id}? You can undo this later.`)) return;
+      const res = await api("/api/delete", { id });
+      closeDrawer();
+      showToast(res.message);
+      switchTab(state.tab);
+    }
+
+    async function disposeItem(id, name, rem, unit) {
+      if (rem <= 0) { showToast(`${name} has 0 remaining stock.`); return; }
+      if (!confirm(`Dispose ${rem.toFixed(2)} ${unit} of expired ${name}? This records it as realized loss.`)) return;
+      const res = await api("/api/waste", { id, qty: rem });
+      closeDrawer();
+      showToast(res.message);
+      switchTab(state.tab);
+    }
+
+    function openQtyModal(id, mode, name, rem, unit) {
+      state.qtyAction = { id, mode };
+      document.getElementById("qtyModalTitle").textContent = mode === "consume" ? `Log Consumption — ${name}` : `Log Waste — ${name}`;
+      document.getElementById("qtyModalDesc").textContent = `Available remaining stock: ${Number(rem).toFixed(2)} ${unit}`;
+      const inp = document.getElementById("qtyInput");
+      inp.value = Math.min(1, Number(rem)).toFixed(2);
+      inp.max = rem;
+      document.getElementById("qtyModalBackdrop").classList.add("open");
+      inp.focus();
+    }
+
+    function closeQtyModal() { document.getElementById("qtyModalBackdrop").classList.remove("open"); }
+
+    async function confirmQtyAction() {
+      const qty = parseFloat(document.getElementById("qtyInput").value);
+      if (!qty || qty <= 0) { showToast("Enter a valid positive quantity."); return; }
+      const { id, mode } = state.qtyAction;
+      const res = await api(mode === "consume" ? "/api/consume" : "/api/waste", { id, qty });
+      closeQtyModal();
+      showToast(res.message);
+      if (document.getElementById("drawerBackdrop").classList.contains("open")) openDrawer(id);
+      switchTab(state.tab);
+    }
+
+    function syncUnitsByType() {
+      const t = document.getElementById("fType").value;
+      const u = document.getElementById("fUnit");
+      if (t === "Piece") { u.innerHTML = `<option value="Piece">Piece</option>`; }
+      else if (t === "Solid") { u.innerHTML = `<option value="kg">kg</option><option value="g">g</option>`; }
+      else { u.innerHTML = `<option value="L">L</option><option value="ml">ml</option>`; }
+    }
+
+    async function openItemModal(editId) {
+      state.editingId = editId;
+      document.getElementById("modalTitle").textContent = editId ? `Edit Item (${editId})` : "Add New Item";
+      document.getElementById("presetsSection").style.display = editId ? "none" : "block";
+      document.getElementById("presetsWrap").innerHTML = PRESETS.map((p, idx) =>
+        `<button type="button" class="preset-chip" onclick="applyPreset(${idx})">${p.name}</button>`
+      ).join("");
+      document.getElementById("modalDsaFooter").style.display = state.showDsa ? "block" : "none";
+
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById("itemForm").reset();
+      document.getElementById("fPurchaseDate").value = today;
+      document.getElementById("fType").value = "Solid";
+      syncUnitsByType();
+
+      if (editId) {
+        const res = await api(`/api/item?id=${encodeURIComponent(editId)}`);
+        if (res.ok) fillModalFromItem(res.item, false);
+      }
+      document.getElementById("itemModalBackdrop").classList.add("open");
+    }
+
+    async function openCloneModal(srcId) {
+      await openItemModal(null);
+      const res = await api(`/api/item?id=${encodeURIComponent(srcId)}`);
+      if (res.ok) fillModalFromItem(res.item, true);
+    }
+
+    function fillModalFromItem(it, isClone) {
+      document.getElementById("fName").value = it.name + (isClone ? " (Copy)" : "");
+      document.getElementById("fCategory").value = it.category;
+      document.getElementById("fType").value = it.type;
+      syncUnitsByType();
+      document.getElementById("fUnit").value = it.unit;
+      document.getElementById("fPurchaseDate").value = it.purchase_date;
+      document.getElementById("fMfgDate").value = it.mfg_date;
+      document.getElementById("fShelfVal").value = it.shelf_life_val;
+      document.getElementById("fShelfUnit").value = it.shelf_life_unit;
+      document.getElementById("fQty").value = it.qty_purchased;
+      document.getElementById("fPrice").value = it.price_per_unit;
+      document.getElementById("fSellPrice").value = it.selling_price || (it.price_per_unit * 1.2).toFixed(2);
+      document.getElementById("fNotes").value = it.notes || "";
+      document.getElementById("fFav").value = it.is_favorite ? "1" : "0";
+    }
+
+    function applyPreset(idx) {
+      const p = PRESETS[idx];
+      document.getElementById("fName").value = p.name;
+      document.getElementById("fCategory").value = p.category;
+      document.getElementById("fType").value = p.type;
+      syncUnitsByType();
+      document.getElementById("fUnit").value = p.unit;
+      document.getElementById("fShelfVal").value = p.shelfVal;
+      document.getElementById("fShelfUnit").value = p.shelfUnit;
+      document.getElementById("fPrice").value = p.price;
+      document.getElementById("fNotes").value = "Quick template";
+    }
+
+    function closeItemModal() { document.getElementById("itemModalBackdrop").classList.remove("open"); }
+
+    async function submitItemForm(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById("fName").value.trim(),
+        category: document.getElementById("fCategory").value.trim() || "General",
+        type: document.getElementById("fType").value,
+        unit: document.getElementById("fUnit").value,
+        purchase_date: document.getElementById("fPurchaseDate").value,
+        mfg_date: document.getElementById("fMfgDate").value,
+        shelf_life_val: parseInt(document.getElementById("fShelfVal").value, 10),
+        shelf_life_unit: document.getElementById("fShelfUnit").value,
+        qty_purchased: parseFloat(document.getElementById("fQty").value),
+        price_per_unit: parseFloat(document.getElementById("fPrice").value),
+        selling_price: parseFloat(document.getElementById("fSellPrice").value) || 0,
+        notes: document.getElementById("fNotes").value.trim(),
+        is_favorite: parseInt(document.getElementById("fFav").value, 10),
+      };
+
+      let res;
+      if (state.editingId) {
+        res = await api("/api/edit", { id: state.editingId, item: payload });
+      } else {
+        res = await api("/api/add", { item: payload, allow_duplicate: 0 });
+        if (!res.ok && res.duplicate) {
+          if (confirm(res.message)) {
+            res = await api("/api/add", { item: payload, allow_duplicate: 1 });
+          } else return;
+        }
+      }
+
+      if (res.ok) {
+        closeItemModal();
+        showToast(res.message);
+        switchTab(state.tab);
+      } else {
+        alert(res.message);
+      }
+    }
+
+    async function renderAnalytics() {
+      const dash = await api("/api/dashboard");
+      updateHistoryButtons(dash);
+
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const mVals = dash.monthly_spending || Array(12).fill(0);
+      const maxM = Math.max(...mVals, 1);
+
+      const barsSvg = mVals.map((v, i) => {
+        const h = Math.round((v / maxM) * 116);
+        const x = i * 54 + 14;
+        const y = 138 - h;
+        return `
+          <rect x="${x}" y="${y}" width="32" height="${Math.max(h, 3)}" rx="5" fill="${v > 0 ? '#2D6A4F' : '#E5DFD3'}" />
+          <text x="${x + 16}" y="158" text-anchor="middle" font-size="11" fill="#6C665D">${months[i]}</text>
+          ${v > 0 ? `<text x="${x + 16}" y="${y - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#1F2421">₹${Math.round(v)}</text>` : ""}
+        `;
+      }).join("");
+
+      const catRows = (dash.category_analytics || []).map(c => {
+        const maxC = Math.max(c.spent, c.wasted, 1);
+        return `
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;">
+              <span>${c.category}</span>
+              <span><span style="color:var(--accent);">${fmtMoney(c.spent)}</span> <span style="color:var(--text-muted);">spent</span> • <span style="color:var(--exp);">${fmtMoney(c.wasted)}</span> <span style="color:var(--text-muted);">lost</span></span>
+            </div>
+            <div class="progress-track" style="height:6px;">
+              <div class="progress-fill" style="width:${(c.spent / maxC) * 100}%;background:var(--accent);"></div>
+            </div>
+          </div>`;
+      }).join("") || `<div style="color:var(--text-muted);font-size:13px;">No category data yet.</div>`;
+
+      const wastedHtml = (dash.top_wasted || []).length
+        ? dash.top_wasted.map(w => `<div class="list-row"><span>${w.name}</span><strong style="color:var(--exp);">${fmtMoney(w.waste_value)}</strong></div>`).join("")
+        : `<div style="color:var(--text-muted);font-size:13px;">Zero wastage recorded.</div>`;
+
+      const expHtml = (dash.top_expensive || []).length
+        ? dash.top_expensive.map(e => `<div class="list-row"><span>${e.name}</span><strong style="color:var(--accent);">${fmtMoney(e.total_cost)}</strong></div>`).join("")
+        : `<div style="color:var(--text-muted);font-size:13px;">No items yet.</div>`;
+
+      document.getElementById("mainView").innerHTML = `
+        <div class="page-header">
+          <div>
+            <div class="page-title">Analytics &amp; Reports</div>
+            <div class="page-subtitle">Monthly spending trends, wastage insights, and downloadable reports</div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-secondary" onclick="exportBill()">Export Bill (.md)</button>
+            <button class="btn btn-primary" onclick="exportCsv()">Export CSV Report</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <div class="kpi-label">Net Revenue</div>
+            <div class="kpi-value" style="color:var(--accent);">${fmtMoney(dash.net_revenue || 0)}</div>
+            <div class="kpi-sub">COGS: ${fmtMoney(dash.cogs || 0)}</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Total Amount Used</div>
+            <div class="kpi-value" style="color:var(--olive);">${fmtMoney(dash.total_amount_used || 0)}</div>
+            <div class="kpi-sub">COGS + Internal Consumption</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Gross Profit</div>
+            <div class="kpi-value" style="color:var(--safe);">${fmtMoney(dash.gross_profit || 0)}</div>
+            <div class="kpi-sub">Margin: ${(dash.gross_margin_pct || 0).toFixed(1)}%</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Net Operating Profit</div>
+            <div class="kpi-value" style="color:${(dash.net_operating_profit || 0) >= 0 ? 'var(--safe)' : 'var(--exp)'};">${fmtMoney(dash.net_operating_profit || 0)}</div>
+            <div class="kpi-sub">Adjusted for wastage (${(dash.wastage_pct || 0).toFixed(1)}%)</div>
+          </div>
+        </div>
+
+        <div class="grid-hero">
+          <div class="card">
+            <div class="card-title">Monthly Spending (${new Date().getFullYear()})</div>
+            <svg viewBox="0 0 660 170" style="width:100%;height:190px;">${barsSvg}</svg>
+          </div>
+          <div class="card">
+            <div class="card-title">Category Spend vs Loss</div>
+            ${catRows}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Highest Wastage Impact</div>
+            ${wastedHtml}
+          </div>
+          <div class="card">
+            <div class="card-title">Highest Investment Items</div>
+            ${expHtml}
+          </div>
+        </div>
+
+        ${renderDsaFooter([
+          ["Binary Max-Heap", "Extracts Top-K Highest Wastage and Highest Investment items in O(N + K log N)."],
+          ["Sparse Matrix (Triplets)", "Models non-zero Category x 12-Month wastage cells in C99."],
+          ["Dynamic Array Aggregation", "Computes monthly spending totals and CSV/Markdown report exports."]
+        ])}
+      `;
+    }
+
+    let sellCtx = null;
+    function openSellModal(id, name, rem, unit, sellPrice) {
+      sellCtx = { id, rem, sellPrice };
+      document.getElementById("sellModalTitle").textContent = `Sell ${name}`;
+      document.getElementById("sellModalDesc").textContent = `Available: ${Number(rem).toFixed(2)} ${unit} • Retail Price: ₹${Number(sellPrice).toFixed(2)}/${unit}`;
+      document.getElementById("sellQtyInput").value = Math.min(1, Number(rem)).toFixed(2);
+      document.getElementById("sellDiscInput").value = "0";
+      updateSellPreview();
+      document.getElementById("sellModalBackdrop").classList.add("open");
+    }
+    function closeSellModal() { document.getElementById("sellModalBackdrop").classList.remove("open"); }
+    function updateSellPreview() {
+      if (!sellCtx) return;
+      const q = parseFloat(document.getElementById("sellQtyInput").value) || 0;
+      const d = parseFloat(document.getElementById("sellDiscInput").value) || 0;
+      const net = Math.max(0, q * sellCtx.sellPrice - d);
+      document.getElementById("sellPreview").textContent = `Net Sale: ${fmtMoney(net)}`;
+    }
+    async function confirmSell() {
+      const q = parseFloat(document.getElementById("sellQtyInput").value);
+      const d = parseFloat(document.getElementById("sellDiscInput").value) || 0;
+      if (!q || q <= 0) { showToast("Enter a valid quantity."); return; }
+      const res = await api("/api/sell", { id: sellCtx.id, qty: q, discount: d });
+      closeSellModal();
+      showToast(res.message);
+      if (document.getElementById("drawerBackdrop").classList.contains("open")) openDrawer(sellCtx.id);
+      switchTab(state.tab);
+    }
+
+    let restockCtx = null;
+    function openRestockModal(id, name, unit, costPrice) {
+      restockCtx = { id };
+      document.getElementById("restockModalTitle").textContent = `Restock ${name}`;
+      document.getElementById("restockModalDesc").textContent = `Add incoming stock in ${unit}`;
+      document.getElementById("restockQtyInput").value = "10";
+      document.getElementById("restockCostInput").value = Number(costPrice).toFixed(2);
+      document.getElementById("restockModalBackdrop").classList.add("open");
+    }
+    function closeRestockModal() { document.getElementById("restockModalBackdrop").classList.remove("open"); }
+    async function confirmRestock() {
+      const q = parseFloat(document.getElementById("restockQtyInput").value);
+      const c = parseFloat(document.getElementById("restockCostInput").value);
+      if (!q || q <= 0) { showToast("Enter a valid restock quantity."); return; }
+      const res = await api("/api/restock", { id: restockCtx.id, qty: q, cost_price: isNaN(c) ? -1 : c });
+      closeRestockModal();
+      showToast(res.message);
+      if (document.getElementById("drawerBackdrop").classList.contains("open")) openDrawer(restockCtx.id);
+      switchTab(state.tab);
+    }
+
+    function openImportModal() { document.getElementById("importModalBackdrop").classList.add("open"); }
+    function closeImportModal() { document.getElementById("importModalBackdrop").classList.remove("open"); }
+    function loadSampleCsv() {
+      document.getElementById("importCsvText").value =
+`Name,Category,Type,Unit,ShelfLifeVal,ShelfLifeUnit,Qty,CostPrice,SellingPrice,Notes
+Fresh Whole Milk 1L,Dairy,Liquid,L,7,Days,40,52,65,Cold chain aisle 2
+Brown Bread Loaf,Bakery,Piece,Piece,5,Days,30,35,48,Morning batch
+Basmati Rice 5kg,Grains,Solid,kg,12,Months,25,380,460,Aisle 4 bulk
+Organic Apples,Produce,Solid,kg,14,Days,20,140,190,Chilled rack
+Sunflower Oil 1L,Grocery,Liquid,L,9,Months,35,125,155,Shelf B3`;
+    }
+    function readCsvFile(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { document.getElementById("importCsvText").value = ev.target.result; };
+      r.readAsText(f);
+    }
+    async function confirmImportCsv() {
+      const csv = document.getElementById("importCsvText").value.trim();
+      if (!csv) { showToast("Paste or load a CSV file first."); return; }
+      const res = await api("/api/import_csv", { csv });
+      closeImportModal();
+      showToast(res.message);
+      switchTab(state.tab);
+    }
+
+    async function exportCsv() {
+      const res = await api("/api/export_report", {});
+      showToast(res.message);
+    }
+
+    async function exportBill() {
+      const res = await api("/api/export_bill", { status_filter: state.statusFilter });
+      showToast(res.message);
+    }
+
+    function logBadge(desc) {
+      const d = desc.toLowerCase();
+      if (d.includes("added")) return ["ADD", "var(--safe-bg)", "var(--safe)"];
+      if (d.includes("deleted")) return ["DEL", "var(--exp-bg)", "var(--exp)"];
+      if (d.includes("consumption")) return ["USE", "var(--olive-bg)", "var(--olive)"];
+      if (d.includes("waste")) return ["WST", "var(--crit-bg)", "var(--crit)"];
+      if (d.includes("encryption") || d.includes("backup")) return ["SEC", "var(--accent-soft)", "var(--accent)"];
+      if (d.includes("budget")) return ["BUD", "var(--warn-bg)", "var(--warn)"];
+      return ["LOG", "var(--bg-subtle)", "var(--text-muted)"];
+    }
+
+    async function renderSettings() {
+      const [dash, logsRes] = await Promise.all([api("/api/dashboard"), api("/api/logs")]);
+      updateHistoryButtons(dash);
+
+      const budRows = (dash.budgets || []).map(b => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+          <div>
+            <div style="font-weight:600;font-size:13.5px;">${b.category}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">Spent: ${fmtMoney(b.spent)}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="number" min="0" step="50" value="${b.limit}" id="bud_${b.category.replace(/[^a-zA-Z0-9]/g,'_')}" style="width:120px;padding:6px 10px;" />
+            <button class="btn btn-secondary btn-sm" onclick="saveBudget('${b.category.replace(/'/g,"\\'")}', 'bud_${b.category.replace(/[^a-zA-Z0-9]/g,'_')}')">Save</button>
+          </div>
+        </div>`).join("");
+
+      const logsHtml = (logsRes.logs || []).slice(0, 60).map(l => {
+        const [tag, bg, fg] = logBadge(l.description);
+        return `
+          <div style="padding:10px 0;border-bottom:1px solid var(--bg-subtle);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="badge" style="background:${bg};color:${fg};min-width:44px;text-align:center;">${tag}</span>
+              <span>${l.description}</span>
+            </div>
+            <span style="color:var(--text-muted);font-size:12px;white-space:nowrap;">${l.timestamp}</span>
+          </div>`;
+      }).join("") || `<div style="color:var(--text-muted);font-size:13px;">No activity yet.</div>`;
+
+      document.getElementById("mainView").innerHTML = `
+        <div class="page-header">
+          <div>
+            <div class="page-title">Settings &amp; Activity</div>
+            <div class="page-subtitle">Manage category budgets, file encryption, backups, and recent logs</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="card">
+              <div class="card-title">Security &amp; Backups</div>
+              <label class="toggle-row" style="margin-bottom:12px;padding:12px 14px;">
+                <div>
+                  <div style="color:var(--text);font-size:13.5px;">XOR File Encryption (0x5A)</div>
+                  <div style="font-size:11.5px;color:var(--text-muted);font-weight:400;">Obfuscate inventory.csv on disk</div>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" ${dash.encryption_enabled ? "checked" : ""} onchange="toggleEnc()" />
+                  <span class="slider"></span>
+                </span>
+              </label>
+              <div style="display:flex;gap:10px;">
+                <button class="btn btn-secondary btn-full" onclick="runBackup()">Create Backup (.bak)</button>
+                <button class="btn btn-warn btn-full" onclick="runRestore()">Restore Backup</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Category Budget Limits (₹)</div>
+              ${budRows}
+              <div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+                <input id="newCatName" placeholder="New category..." style="flex:1;padding:7px 10px;" />
+                <input id="newCatLimit" type="number" min="0" placeholder="Limit" style="width:110px;padding:7px 10px;" />
+                <button class="btn btn-primary btn-sm" onclick="addCategoryBudget()">Add</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="max-height:640px;overflow-y:auto;">
+            <div class="card-title">Recent Activity</div>
+            ${logsHtml}
+          </div>
+        </div>
+
+        ${renderDsaFooter([
+          ["Circular Array Queue", "O(1) ring buffer (MAX_LOGS=200) storing recent activity without array shifting."],
+          ["XOR Stream Cipher (0x5A)", "Encrypts/decrypts inventory.csv and manages .bak backup & restore files."],
+          ["Category Budget Array", "Maintains per-category spending limits with case-insensitive lookup."]
+        ])}
+      `;
+    }
+
+    async function toggleEnc() {
+      const res = await api("/api/toggle_encryption", {});
+      showToast(res.message);
+      renderSettings();
+    }
+
+    async function runBackup() {
+      const res = await api("/api/backup", {});
+      showToast(res.message);
+    }
+
+    async function runRestore() {
+      if (!confirm("Overwrite active inventory with backup files?")) return;
+      const res = await api("/api/restore", {});
+      showToast(res.message);
+      renderSettings();
+    }
+
+    async function saveBudget(cat, inputId) {
+      const val = parseFloat(document.getElementById(inputId).value) || 0;
+      const res = await api("/api/set_budget", { category: cat, limit: val });
+      showToast(res.message);
+    }
+
+    async function addCategoryBudget() {
+      const cat = document.getElementById("newCatName").value.trim();
+      const lim = parseFloat(document.getElementById("newCatLimit").value) || 0;
+      if (!cat) { showToast("Enter a category name."); return; }
+      const res = await api("/api/set_budget", { category: cat, limit: lim });
+      showToast(res.message);
+      renderSettings();
+    }
+
+    switchTab("overview");
+  </script>
+</body>
+</html>

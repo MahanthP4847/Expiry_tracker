@@ -1,0 +1,273 @@
+=== PARAGRAPHS ===
+[0] text: ''
+  run: bold=None, italic=None, font=None, size=None
+[1] text: ''
+[2] text: 'DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING'
+  run: bold=True, italic=None, font=Times New Roman, size=203200
+[3] text: 'TYPE YOUR COMPLETE TITLE HERE '
+  run: bold=None, italic=None, font=None, size=152400
+  run: bold=None, italic=None, font=None, size=152400
+[4] text: 'Principles of Programming C - CS222IA'
+  run: bold=True, italic=None, font=Times New Roman, size=177800
+  run: bold=True, italic=None, font=Times New Roman, size=177800
+  run: bold=True, italic=None, font=Times New Roman, size=177800
+[5] text: 'Experiential Learning (Lab)'
+  run: bold=True, italic=None, font=Times New Roman, size=177800
+[6] text: 'REPORT'
+  run: bold=True, italic=None, font=Times New Roman, size=177800
+[7] text: ''
+[8] text: 'Submitted by'
+  run: bold=None, italic=True, font=Times New Roman, size=152400
+  run: bold=None, italic=True, font=Times New Roman, size=152400
+[9] text: 'Under the guidance of'
+  run: bold=None, italic=True, font=Times New Roman, size=152400
+  run: bold=None, italic=True, font=Times New Roman, size=152400
+[10] text: ''
+[11] text: 'Bachelor of Engineering '
+  run: bold=True, italic=None, font=Times New Roman, size=177800
+  run: bold=None, italic=None, font=Times New Roman, size=177800
+[12] text: '\t\tin'
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+[13] text: 'Department of Computer Science and Engineering'
+  run: bold=True, italic=None, font=Times New Roman, size=177800
+[14] text: '2025-2026'
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[15] text: ''
+[16] text: ''
+[17] text: ''
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[18] text: ''
+[19] text: 'CERTIFICATE'
+  run: bold=True, italic=None, font=Times New Roman, size=228600
+[20] text: ''
+[21] text: 'Certified that the project work titled ‘Project Title’ is carried out by Student Name (USN), Student Name (USN), and Student Name (USN) who are bonafide students of RV College of Engineering, Bengaluru, in partial fulfilment for the award of degree of Bachelor of Engineering in Computer Science and Engineering of the Visvesvaraya Technological University, Belagavi during the academic year 2025-2026. It is certified that all corrections/suggestions indicated for the Internal Assessment have been incorporated in the report deposited in the departmental library. The report has been approved as it satisfies the academic requirements in respect of experiential learning work prescribed by the institution for the said degree.'
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=True, font=Times New Roman, size=152400
+  run: bold=True, italic=True, font=Times New Roman, size=152400
+  run: bold=True, italic=True, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+[22] text: '  '
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+[23] text: ''
+[24] text: 'Signature of Guide      \t\t\t\t\tSignature of Head of the Department            '
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[25] text: 'Guide Name\t\t\t\t\t\t\tDr. Shanta Rangaswamy                        '
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[26] text: ''
+[27] text: 'External Viva'
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[28] text: '\tName of Examiners\t\t\t\t\tSignature with Date'
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[29] text: '1'
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[30] text: '2'
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[31] text: ''
+[32] text: ''
+[33] text: ''
+[34] text: ''
+  run: bold=True, italic=None, font=Times New Roman, size=203200
+[35] text: ''
+[36] text: 'DECLARATION'
+  run: bold=True, italic=None, font=Times New Roman, size=203200
+[37] text: ''
+[38] text: 'We, Student Names, students of second semester B.E., department of CSE, RV College of Engineering, Bengaluru, hereby declare that Experiential Learning (Lab) titled ‘Project Title’ has been carried out by us and submitted in partial fulfilment for the award of degree of Bachelor of Engineering in Computer Science and Engineering during the academic year 2025-26.  '
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=True, font=Times New Roman, size=152400
+  run: bold=True, italic=True, font=Times New Roman, size=152400
+  run: bold=True, italic=True, font=Times New Roman, size=152400
+  run: bold=True, italic=True, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[39] text: ''
+[40] text: 'We also declare that any Intellectual Property Rights generated out of this project carried out at RVCE will be the property of RV College of Engineering, Bengaluru and we will be one of the authors of the same.'
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+[41] text: '['
+  run: bold=None, italic=None, font=None, size=12700
+[42] text: ' '
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+[43] text: 'Place: Bengaluru                                                  \t                   \t\t\t'
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+[44] text: ' '
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+[45] text: 'Date:'
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+[46] text: ''
+[47] text: '              Name                                                                                            Signature '
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+[48] text: '1. NAME 1 (USN)'
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=None, italic=None, font=Times New Roman, size=152400
+[49] text: ''
+[50] text: ''
+[51] text: ''
+[52] text: ''
+[53] text: 'Abstract '
+  run: bold=True, italic=None, font=Times New Roman, size=177800
+  run: bold=True, italic=None, font=Times New Roman, size=177800
+[54] text: '(One page only with 4 to 5 paragraphs)'
+  run: bold=None, italic=None, font=Times New Roman, size=177800
+[55] text: ''
+[56] text: 'This page should highlight the significant contributions carried out in the major project'
+  run: bold=None, italic=None, font=Times New Roman, size=177800
+[57] text: ''
+[58] text: 'Paragraph 1: should include the introduction to topic, work done in the field so far, gap to propose new idea, objectives.'
+  run: bold=None, italic=None, font=Times New Roman, size=177800
+[59] text: ''
+[60] text: 'Paragraph 2 (if needed split the contents to two paragraphs): should include complete methodology, simulation tools used, hardware (if implemented) application of the project.'
+  run: bold=None, italic=None, font=Times New Roman, size=177800
+  run: bold=None, italic=None, font=Times New Roman, size=177800
+  run: bold=None, italic=None, font=Times New Roman, size=177800
+  run: bold=None, italic=None, font=Times New Roman, size=177800
+[61] text: ''
+[62] text: 'Paragraph 3: should include the results obtained, analysis of results and interpretation. Quantify the results and compare with the existing results from the literature.'
+  run: bold=None, italic=None, font=Times New Roman, size=177800
+  run: bold=None, italic=None, font=Times New Roman, size=177800
+[63] text: ''
+[64] text: 'Paragraph 4: should include conclusions drawn and the directions for the future work.'
+  run: bold=None, italic=None, font=Times New Roman, size=177800
+  run: bold=None, italic=None, font=Times New Roman, size=177800
+[65] text: ''
+[66] text: ''
+[67] text: ''
+[68] text: ''
+[69] text: ''
+[70] text: ''
+[71] text: ''
+[72] text: ''
+[73] text: ''
+[74] text: ''
+[75] text: ''
+[76] text: ''
+[77] text: ''
+[78] text: ''
+[79] text: ''
+[80] text: ''
+[81] text: ''
+[82] text: ''
+[83] text: ''
+[84] text: ''
+[85] text: 'Table of Contents'
+  run: bold=True, italic=None, font=Times New Roman, size=177800
+[86] text: ''
+[87] text: 'add page no'
+  run: bold=None, italic=None, font=None, size=152400
+[88] text: ''
+[89] text: 'Abstract'
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[90] text: ''
+[91] text: 'Chapter 1: Introduction\n'
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[92] text: ''
+[93] text: 'Chapter 2: Solution Design'
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[94] text: ''
+[95] text: 'Chapter 3: Implementation Details'
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[96] text: ''
+[97] text: 'Chapter 4: Results and Discussion'
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[98] text: ''
+[99] text: 'Chapter 5: Conclusion and Future Scope'
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[100] text: ''
+[101] text: 'References '
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[102] text: ''
+  run: bold=True, italic=None, font=Times New Roman, size=152400
+[103] text: ''
+
+=== TABLES ===
+Table 0 (rows=4, cols=2)
+  Cell (0, 0) text: 'Student 1'
+  Cell (0, 1) text: 'USN'
+  Cell (1, 0) text: 'Student 2'
+  Cell (1, 1) text: 'USN'
+  Cell (2, 0) text: 'Student 3'
+  Cell (2, 1) text: 'USN'
+  Cell (3, 0) text: 'Student 4'
+  Cell (3, 1) text: 'USN'
+Table 1 (rows=1, cols=1)
+  Cell (0, 0) text: 'Name of the Guide \nAffiliation\n'

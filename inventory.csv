@@ -1,0 +1,15 @@
+ID,Name,Category,Type,Unit,PurchaseDate,MfgDate,ExpiryDate,ShelfLifeVal,ShelfLifeUnit,QtyPurchased,QtyRemaining,PricePerUnit,QtyConsumed,QtyWasted,IsFavorite,Notes
+ITEM0014,eggs,Grocery,2,4,2026-12-10,2026-03-11,2026-03-31,20,Days,20.0000,20.0000,20.0000,0.0000,0.0000,0,
+ITEM0001,Fresh Whole Milk 1L,Dairy,1,2,2026-12-10,2026-12-10,2026-12-05,7,Days,50.0000,0.0000,52.0000,0.0000,50.0000,0,Cold chain aisle 1
+ITEM0006,Fresh Bananas,Produce,0,0,2026-12-10,2026-12-10,2026-12-05,5,Days,45.0000,0.0000,42.0000,0.0000,45.0000,0,Produce island 2
+ITEM0005,Organic Red Apples,Produce,0,0,2026-12-10,2026-12-10,2026-12-05,14,Days,35.0000,0.0000,140.0000,0.0000,35.0000,0,Cold storage bin A
+ITEM0003,Whole Wheat Bread,Bakery,2,4,2026-12-10,2026-12-10,2026-12-25,5,Days,40.0000,40.0000,35.0000,0.0000,0.0000,0,Morning bakery batch
+ITEM0004,Multigrain Croissant Pack,Bakery,2,4,2026-12-10,2026-12-10,2026-12-25,4,Days,25.0000,25.0000,90.0000,0.0000,0.0000,0,Fresh pastry counter
+ITEM0012,Salted Butter 500g,Dairy,0,1,2026-12-10,2026-12-10,2026-12-25,6,Months,22.0000,0.0000,210.0000,22.0000,0.0000,0,Chilled butter section
+ITEM0009,Cold Pressed Sunflower Oil 1L,Grocery,1,2,2026-12-10,2026-12-10,2026-12-25,9,Months,35.0000,0.0000,125.0000,35.0000,0.0000,0,Cooking oils shelf B
+ITEM0011,Tomato Ketchup 500ml,Condiments,1,3,2026-12-10,2026-12-10,2026-12-25,12,Months,28.0000,27.0000,88.0000,0.0000,0.0000,0,Sauces & spreads
+ITEM0002,Greek Yogurt 400g,Dairy,0,1,2026-12-10,2026-12-10,2026-12-25,10,Days,30.0000,0.0000,68.0000,30.0000,0.0000,0,Chilled dairy rack
+ITEM0010,Arabica Roast Coffee 250g,Beverages,0,1,2026-12-10,2026-12-10,2026-12-25,12,Months,18.0000,12.7852,220.0000,0.0000,5.2148,0,Beverage aisle 3
+ITEM0008,Toor Dal 1kg,Grains,0,0,2026-12-10,2026-12-10,2026-12-25,10,Months,30.0000,2.4656,135.0000,27.5344,0.0000,0,Pulses section
+ITEM0007,Basmati Rice 5kg,Grains,0,0,2026-12-10,2026-12-10,2026-12-25,12,Months,20.0000,20.0000,380.0000,0.0000,0.0000,0,Aisle 4 bulk staples
+ITEM0013,eggs,diary,1,3,2026-12-10,2026-12-10,2027-01-04,25,Days,1.0000,1.0000,10.0000,0.0000,0.0000,0,

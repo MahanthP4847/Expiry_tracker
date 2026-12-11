@@ -1,0 +1,4 @@
+__pycache__/
+tcc_temp/
+*.o
+*.bak
