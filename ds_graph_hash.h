@@ -3,10 +3,6 @@
 
 #include "common.h"
 
-/* =========================================================================
- * UNIT V: HASHING (Open Hashing / Chaining & Closed Hashing / Open Addressing)
- * ========================================================================= */
-
 #define CHAIN_HASH_BUCKETS 31
 #define OPEN_HASH_SIZE 29
 
@@ -65,10 +61,6 @@ void oht_init(OpenHashTable *ht, ProbeMode mode);
 bool oht_insert(OpenHashTable *ht, const char *key, const char *label, int item_index);
 int oht_search(const OpenHashTable *ht, const char *key, int *probe_seq, int max_seq, int *seq_len);
 
-/* =========================================================================
- * UNIT V: GRAPHS (Adjacency Matrix + Adjacency List, BFS, DFS, Shortest Path, Cycle, Components)
- * ========================================================================= */
-
 #define MAX_GRAPH_NODES 48
 
 typedef struct GraphAdjNode {
@@ -105,4 +97,4 @@ int graph_shortest_path(const InventoryGraph *g, const char *src_id, const char 
 bool graph_has_cycle(const InventoryGraph *g, char *cycle_desc, size_t desc_sz);
 int graph_connected_components(const InventoryGraph *g, int *comp_ids_out);
 
-#endif /* DS_GRAPH_HASH_H */
+#endif

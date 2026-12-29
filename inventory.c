@@ -3,17 +3,6 @@
 #include "item.h"
 #include <stdarg.h>
 
-static int case_insensitive_compare(const char *s1, const char *s2) {
-    while (*s1 && *s2) {
-        int c1 = tolower((unsigned char)*s1);
-        int c2 = tolower((unsigned char)*s2);
-        if (c1 != c2) return c1 - c2;
-        s1++;
-        s2++;
-    }
-    return tolower((unsigned char)*s1) - tolower((unsigned char)*s2);
-}
-
 void init_inventory(Inventory *inv) {
     inv->count = 0;
     inv->capacity = 16;
@@ -341,7 +330,7 @@ void generate_unique_id(const Inventory *inv, char *dest, size_t size) {
 
 int detect_duplicate_item(const Inventory *inv, const char *name) {
     for (int i = 0; i < inv->count; i++) {
-        if (case_insensitive_compare(inv->items[i].name, name) == 0) return i;
+        if (text_case_cmp(inv->items[i].name, name) == 0) return i;
     }
     return -1;
 }
@@ -359,7 +348,7 @@ bool toggle_favorite(Inventory *inv, const char *id) {
 void sort_inventory(Inventory *inv, const char *by_field, bool ascending) {
     if (!inv || inv->count <= 1) return;
     Date today = get_current_date();
-    /* Unit V: O(N log N) Heap Sort */
+
     heap_sort_items(inv->items, inv->count, by_field, ascending, today);
     rebuild_inventory_indices(inv);
 }
@@ -367,7 +356,7 @@ void sort_inventory(Inventory *inv, const char *by_field, bool ascending) {
 void sort_inventory_mergesort(Inventory *inv, const char *by_field, bool ascending) {
     if (!inv || !inv->dll || inv->count <= 1) return;
     Date today = get_current_date();
-    /* Unit I: O(N log N) Doubly Linked List Merge Sort */
+
     dll_merge_sort(inv->dll, by_field, ascending, today);
     DLLNode *cur = inv->dll->head;
     int i = 0;
@@ -396,7 +385,7 @@ void set_category_budget(Inventory *inv, const char *category, double limit) {
 
 int find_budget_index(const Inventory *inv, const char *category) {
     for (int i = 0; i < inv->budget_count; i++) {
-        if (case_insensitive_compare(inv->budgets[i].category, category) == 0) return i;
+        if (text_case_cmp(inv->budgets[i].category, category) == 0) return i;
     }
     return -1;
 }
@@ -429,13 +418,12 @@ void log_activity(Inventory *inv, const char *fmt, ...) {
     vsnprintf(new_log.description, sizeof(new_log.description), fmt, args);
     va_end(args);
 
-    /* Sanitize commas to preserve CSV log formatting */
     for (size_t i = 0; new_log.description[i]; i++) {
         if (new_log.description[i] == ',') new_log.description[i] = ' ';
     }
 
     if (inv->log_queue) {
-        /* True O(1) Array Circular Queue enqueue */
+
         clog_enqueue(inv->log_queue, new_log);
         inv->log_count = clog_get_chronological(inv->log_queue, inv->logs, MAX_LOGS);
     } else {

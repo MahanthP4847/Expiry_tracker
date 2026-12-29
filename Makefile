@@ -1,5 +1,3 @@
-# Makefile for Expiry Tracker & CS233AI Data Structures Engine (C99)
-
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c99 -O2
 CORE_SRCS = date_utils.c item.c ds_linear.c ds_trees.c ds_graph_hash.c inventory.c analytics.c storage.c

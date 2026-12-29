@@ -15,22 +15,16 @@ bool is_leap_year(int year) {
 }
 
 int get_days_in_month(int month, int year) {
-    int days[] = { 0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
-    if (month == 2 && is_leap_year(year)) {
-        return 29;
-    }
-    if (month >= 1 && month <= 12) {
-        return days[month];
-    }
-    return 0;
+    static const int days[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+    if (month < 1 || month > 12) return 0;
+    if (month == 2 && is_leap_year(year)) return 29;
+    return days[month - 1];
 }
 
 bool is_valid_date(Date d) {
     if (d.year < 1900 || d.year > 2100) return false;
     if (d.month < 1 || d.month > 12) return false;
-    int max_days = get_days_in_month(d.month, d.year);
-    if (d.day < 1 || d.day > max_days) return false;
-    return true;
+    return d.day >= 1 && d.day <= get_days_in_month(d.month, d.year);
 }
 
 long date_to_days(Date d) {
@@ -64,58 +58,25 @@ int compare_dates(Date d1, Date d2) {
 Date add_shelf_life(Date mfg, int val, const char *unit) {
     Date exp = mfg;
     if (strcmp(unit, "Days") == 0) {
-        long mfg_days = date_to_days(mfg);
-        (void)mfg_days;
-        
-        // Convert back to date
-        // Simple division/subtraction loop
-        int y = mfg.year;
-        int days_in_y = is_leap_year(y) ? 366 : 365;
-        long cumulative_days = date_to_days((Date){1, 1, y});
-        
-        long target_days = date_to_days(mfg) + val;
-        
-        // Find year
-        while (true) {
-            long next_y_days = cumulative_days + days_in_y;
-            if (target_days < next_y_days) {
-                break;
+        for (int i = 0; i < val; i++) {
+            if (++exp.day > get_days_in_month(exp.month, exp.year)) {
+                exp.day = 1;
+                if (++exp.month > 12) {
+                    exp.month = 1;
+                    exp.year++;
+                }
             }
-            cumulative_days = next_y_days;
-            y++;
-            days_in_y = is_leap_year(y) ? 366 : 365;
         }
-        
-        exp.year = y;
-        long remaining_days_in_year = target_days - cumulative_days + 1;
-        
-        int m = 1;
-        while (true) {
-            int dim = get_days_in_month(m, y);
-            if (remaining_days_in_year <= dim) {
-                break;
-            }
-            remaining_days_in_year -= dim;
-            m++;
-        }
-        exp.month = m;
-        exp.day = (int)remaining_days_in_year;
-    } 
-    else if (strcmp(unit, "Months") == 0) {
+    } else if (strcmp(unit, "Months") == 0) {
         int total_months = exp.month - 1 + val;
         exp.year += total_months / 12;
         exp.month = (total_months % 12) + 1;
         int max_d = get_days_in_month(exp.month, exp.year);
-        if (exp.day > max_d) {
-            exp.day = max_d;
-        }
-    } 
-    else if (strcmp(unit, "Years") == 0) {
+        if (exp.day > max_d) exp.day = max_d;
+    } else if (strcmp(unit, "Years") == 0) {
         exp.year += val;
         int max_d = get_days_in_month(exp.month, exp.year);
-        if (exp.day > max_d) {
-            exp.day = max_d;
-        }
+        if (exp.day > max_d) exp.day = max_d;
     }
     return exp;
 }

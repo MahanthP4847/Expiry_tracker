@@ -23,7 +23,6 @@ def set_cell_background(cell, fill_hex):
     cell._tc.get_or_add_tcPr().append(shading_elm)
 
 def insert_paragraph_after(paragraph, text="", style=None):
-    """Insert a new paragraph after the given paragraph."""
     new_p = OxmlElement('w:p')
     paragraph._p.getparent().insert(paragraph._p.getparent().index(paragraph._p) + 1, new_p)
     new_para = docx.text.paragraph.Paragraph(new_p, paragraph._parent)
@@ -62,20 +61,20 @@ def add_body_paragraph(doc, text, bold_prefix="", bullet=False):
     p.paragraph_format.line_spacing = 1.5
     p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     p.paragraph_format.space_after = Pt(8)
-    
+
     if bullet:
         p.paragraph_format.left_indent = Inches(0.25)
         r_bul = p.add_run("•  ")
         r_bul.font.name = 'Times New Roman'
         r_bul.font.size = Pt(12)
         r_bul.bold = True
-        
+
     if bold_prefix:
         r_pre = p.add_run(bold_prefix)
         r_pre.font.name = 'Times New Roman'
         r_pre.font.size = Pt(12)
         r_pre.bold = True
-        
+
     r = p.add_run(text)
     r.font.name = 'Times New Roman'
     r.font.size = Pt(12)
@@ -83,25 +82,23 @@ def add_body_paragraph(doc, text, bold_prefix="", bullet=False):
 
 def main():
     template_path = r"C:\Users\mahan\Downloads\EL_Initial Pages.docx"
-    
+
     try:
         doc = Document(template_path)
     except Exception as e:
         print(f"Error loading template document: {e}")
         sys.exit(1)
-        
-    # Configure margins (1 inch on all sides)
+
     for s in doc.sections:
         s.top_margin = Inches(1)
         s.bottom_margin = Inches(1)
         s.left_margin = Inches(1)
         s.right_margin = Inches(1)
-        
-    # ==================== 1. COVER PAGE TITLE ====================
+
     title_updated = False
     for p in doc.paragraphs:
         if "TYPE YOUR COMPLETE TITLE HERE" in p.text:
-            p.text = "" # Clear runs
+            p.text = ""
             r = p.add_run("ULTIMATE EXPIRY TRACKER AND INVENTORY MANAGEMENT SYSTEM")
             r.font.name = 'Times New Roman'
             r.font.size = Pt(16)
@@ -111,11 +108,10 @@ def main():
             p.paragraph_format.space_after = Pt(30)
             title_updated = True
             break
-            
+
     if not title_updated:
         print("Warning: Cover page title placeholder not found!")
-        
-    # ==================== 2. STUDENT TABLE ====================
+
     if doc.tables:
         t0 = doc.tables[0]
         students = [
@@ -123,12 +119,10 @@ def main():
             ("PRAJWAL", "1RV25CI128"),
             ("NEEL KAMAL", "1RV25CI110")
         ]
-        
-        # Fill rows 0, 1, 2
+
         for idx, (name, usn) in enumerate(students):
             t0.cell(idx, 0).text = name
             t0.cell(idx, 1).text = usn
-            # Format text
             for cell in (t0.cell(idx, 0), t0.cell(idx, 1)):
                 for p in cell.paragraphs:
                     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -137,13 +131,11 @@ def main():
                         r.font.size = Pt(11)
                         r.bold = True
                         r.font.color.rgb = RGBColor(0, 0, 0)
-                        
-        # Delete row 3 (which is placeholder Student 4)
+
         if len(t0.rows) > 3:
             row_to_del = t0.rows[3]
             t0._tbl.remove(row_to_del._tr)
-            
-    # ==================== 3. GUIDE TABLE ====================
+
     if len(doc.tables) > 1:
         t1 = doc.tables[1]
         t1.cell(0, 0).text = "Asst. Prof. Rushikesh Anil Padaki\nAssistant Professor, Dept. of CSE, RVCE"
@@ -154,16 +146,15 @@ def main():
                 r.font.size = Pt(11)
                 r.bold = True
                 r.font.color.rgb = RGBColor(0, 0, 0)
-                
-    # ==================== 4. CERTIFICATE PAGE ====================
+
     cert_p = None
     for p in doc.paragraphs:
         if p.text.strip().startswith("Certified that the project"):
             cert_p = p
             break
-            
+
     if cert_p:
-        cert_p.text = "" # Clear runs
+        cert_p.text = ""
         r1 = cert_p.add_run("Certified that the project experiential learning work titled ")
         r2 = cert_p.add_run("‘Ultimate Expiry Date Tracker and Inventory Management System’")
         r2.bold = True
@@ -181,7 +172,7 @@ def main():
         r10 = cert_p.add_run("Visvesvaraya Technological University")
         r10.bold = True
         r11 = cert_p.add_run(", Belagavi during the academic year 2025-2026. It is certified that all corrections/suggestions indicated for the Internal Assessment have been incorporated in the report deposited in the departmental library. The report has been approved as it satisfies the academic requirements in respect of experiential learning work prescribed by the institution for the said degree.")
-        
+
         cert_p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         cert_p.paragraph_format.line_spacing = 1.5
         cert_p.paragraph_format.space_before = Pt(12)
@@ -190,25 +181,23 @@ def main():
             r.font.name = 'Times New Roman'
             r.font.size = Pt(12)
             r.font.color.rgb = RGBColor(0, 0, 0)
-            
-    # Update Certificate signatures (P28 containing Guide Name & Dr. Shanta Rangaswamy)
+
     for p in doc.paragraphs:
         if "Guide Name" in p.text and "Shanta Rangaswamy" in p.text:
-            p.text = "" # Clear runs
+            p.text = ""
             r = p.add_run("Asst. Prof. Rushikesh Anil Padaki\t\t\t\t\t\t\tDr. Shanta Rangaswamy")
             r.bold = True
             r.font.name = 'Times New Roman'
             r.font.size = Pt(12)
             r.font.color.rgb = RGBColor(0, 0, 0)
             break
-            
-    # ==================== 5. DECLARATION PAGE ====================
+
     dec_p = None
     for p in doc.paragraphs:
         if p.text.strip().startswith("We, Student Names"):
             dec_p = p
             break
-            
+
     if dec_p:
         dec_p.text = ""
         r1 = dec_p.add_run("We, ")
@@ -225,7 +214,7 @@ def main():
         r8 = dec_p.add_run("Computer Science and Engineering")
         r8.bold = True
         r9 = dec_p.add_run(" during the academic year 2025-26.")
-        
+
         dec_p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         dec_p.paragraph_format.line_spacing = 1.5
         dec_p.paragraph_format.space_before = Pt(12)
@@ -234,41 +223,39 @@ def main():
             r.font.name = 'Times New Roman'
             r.font.size = Pt(12)
             r.font.color.rgb = RGBColor(0, 0, 0)
-            
-    # Update Student names signature block in Declaration (P51 starts with 1. NAME 1)
+
     name_list_idx = -1
     for i, p in enumerate(doc.paragraphs):
         if "1. NAME 1 (USN)" in p.text:
             name_list_idx = i
             break
-            
+
     if name_list_idx != -1:
         p1 = doc.paragraphs[name_list_idx]
         p1.text = ""
         r_num1 = p1.add_run("1. ")
         r_num1.bold = True
         r_name1 = p1.add_run("MAHANTH P (1RV25CI091)")
-        
+
         p2 = doc.paragraphs[name_list_idx + 1]
         p2.text = ""
         r_num2 = p2.add_run("2. ")
         r_num2.bold = True
         r_name2 = p2.add_run("PRAJWAL (1RV25CI128)")
-        
+
         p3 = doc.paragraphs[name_list_idx + 2]
         p3.text = ""
         r_num3 = p3.add_run("3. ")
         r_num3.bold = True
         r_name3 = p3.add_run("NEEL KAMAL (1RV25CI110)")
-        
+
         for p in (p1, p2, p3):
             p.paragraph_format.space_after = Pt(4)
             for r in p.runs:
                 r.font.name = 'Times New Roman'
                 r.font.size = Pt(12)
                 r.font.color.rgb = RGBColor(0, 0, 0)
-                
-    # ==================== 6. ABSTRACT PAGE ====================
+
     abstract_hdr_idx = -1
     toc_hdr_idx = -1
     for i, p in enumerate(doc.paragraphs):
@@ -277,16 +264,14 @@ def main():
         elif p.text.strip().lower() == "table of contents":
             toc_hdr_idx = i
             break
-            
+
     if abstract_hdr_idx != -1 and toc_hdr_idx != -1:
-        # Delete helper placeholder paragraphs in between
         paras_to_del = list(range(abstract_hdr_idx + 1, toc_hdr_idx))
         for idx in reversed(paras_to_del):
             p = doc.paragraphs[idx]
             p_element = p._element
             p_element.getparent().remove(p_element)
-            
-        # Insert actual Abstract text
+
         abstract_text = (
             "Managing household groceries, medicines, consumables, and other consumables is a daily challenge "
             "often resulting in excessive resource wastage and financial loss. This project presents the "
@@ -301,7 +286,7 @@ def main():
             "graphically representing financial waste to encourage efficient household shopping behavior. "
             "The complete system exhibits modularity, secure local database encryption, dynamic scaling, and zero-typing smart preset entry."
         )
-        
+
         abs_hdr_p = doc.paragraphs[abstract_hdr_idx]
         abs_p = insert_paragraph_after(abs_hdr_p, abstract_text)
         abs_p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
@@ -312,28 +297,23 @@ def main():
             r.font.name = 'Times New Roman'
             r.font.size = Pt(12)
             r.font.color.rgb = RGBColor(0, 0, 0)
-            
-        # Add Page Break after Abstract
+
         pb_p = insert_paragraph_after(abs_p)
         pb_p.add_run().add_break(docx.enum.text.WD_BREAK.PAGE)
-        
-    # ==================== 7. TABLE OF CONTENTS PAGE ====================
-    # Re-locate TOC heading after deletions
+
     toc_hdr_idx = -1
     for i, p in enumerate(doc.paragraphs):
         if p.text.strip().lower() == "table of contents":
             toc_hdr_idx = i
             break
-            
+
     if toc_hdr_idx != -1:
-        # Delete everything after Table of Contents heading (guideline TOC rows)
         paras_to_del = list(range(toc_hdr_idx + 1, len(doc.paragraphs)))
         for idx in reversed(paras_to_del):
             p = doc.paragraphs[idx]
             p_element = p._element
             p_element.getparent().remove(p_element)
-            
-        # Append styled Table of Contents entries
+
         toc_entries = [
             ("Abstract", "iii"),
             ("Chapter 1: Introduction", "1"),
@@ -355,7 +335,7 @@ def main():
             ("  5.2 Future Scope", "9"),
             ("References", "10")
         ]
-        
+
         toc_p = doc.add_paragraph()
         toc_p.paragraph_format.line_spacing = 1.15
         toc_p.paragraph_format.space_before = Pt(6)
@@ -367,13 +347,10 @@ def main():
             r.font.name = 'Times New Roman'
             r.font.size = Pt(11)
             r.font.color.rgb = RGBColor(0, 0, 0)
-            
-    # ==================== 8. APPEND BODY CHAPTERS ====================
-    # Page break before Chapter 1
+
     p_break = doc.add_paragraph()
     p_break.add_run().add_break(docx.enum.text.WD_BREAK.PAGE)
-    
-    # CHAPTER 1: INTRODUCTION
+
     add_chapter_heading(doc, "Chapter 1: Introduction")
     add_section_heading(doc, "1.1 Introduction")
     add_body_paragraph(
@@ -388,7 +365,7 @@ def main():
         "preset template cards, and price range sliders. The C core console app and Python GUI work concurrently on the same "
         "CSV database files, rendering all financial statements and cost logs using Indian Rupee (₹) currency formatting."
     )
-    
+
     add_section_heading(doc, "1.2 Literature Survey")
     add_body_paragraph(
         doc,
@@ -396,17 +373,17 @@ def main():
         "The following table summarizes the key methodologies and limitations of the 10 literature reference works studied "
         "during the design phase of this project:"
     )
-    
+
     p_cap_t1 = doc.add_paragraph()
     p_cap_t1.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r_ct1 = p_cap_t1.add_run("Table 1.1: Literature Survey Summary Grid")
     r_ct1.font.name = 'Times New Roman'
     r_ct1.font.size = Pt(10)
     r_ct1.bold = True
-    
+
     table = doc.add_table(rows=11, cols=4)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    
+
     headers = ["Ref #", "Author & Year", "Methodology / Approach", "Key Findings & Limitations"]
     hdr_cells = table.rows[0].cells
     for i, title in enumerate(headers):
@@ -420,7 +397,7 @@ def main():
                 r.font.color.rgb = RGBColor(255, 255, 255)
                 r.font.name = 'Times New Roman'
                 r.font.size = Pt(10)
-                
+
     lit_data = [
         ("Stahl et al. [1]", "RFID and IoT smart shelf tracking.", "Real-time updates, but high RFID tag cost prevents home use."),
         ("Garrett [2]", "Linked SQLite DB structure.", "Local syncing works, but lacks visual cost impact metrics."),
@@ -433,14 +410,14 @@ def main():
         ("Kim [9]", "Comparative JSON vs CSV study.", "CSV is lightweight and easy to parse, but lacks nested objects."),
         ("Vikas [10]", "Consumption prediction models.", "Warns of waste using regression, but requires heavy computing power.")
     ]
-    
+
     for idx, (author, method, result) in enumerate(lit_data):
         row = table.rows[idx+1]
         row.cells[0].text = f"[{idx+1}]"
         row.cells[1].text = author
         row.cells[2].text = method
         row.cells[3].text = result
-        
+
         bg_color = "F2F2F7" if idx % 2 == 0 else "FFFFFF"
         for cell in row.cells:
             set_cell_background(cell, bg_color)
@@ -451,9 +428,9 @@ def main():
                     r.font.name = 'Times New Roman'
                     r.font.size = Pt(9)
                     r.font.color.rgb = RGBColor(0, 0, 0)
-                    
-    doc.add_paragraph() # spacing
-    
+
+    doc.add_paragraph()
+
     add_section_heading(doc, "1.3 Problem Statement")
     add_body_paragraph(
         doc,
@@ -466,7 +443,7 @@ def main():
         "a visual 'Money Saved vs Money Wasted' cost dashboard, while maintaining database file sync between compiled "
         "C core code and Python GUI wrappers."
     )
-    
+
     add_section_heading(doc, "1.4 Objectives")
     add_body_paragraph(doc, "The primary objectives of this Experiential Learning project are:")
     add_body_paragraph(doc, "To implement a modular, dynamic storage engine in C99 using custom structure arrays.", bullet=True)
@@ -475,8 +452,7 @@ def main():
     add_body_paragraph(doc, "To integrate range sliders/faders for numerical inputs to replace standard typing textboxes.", bullet=True)
     add_body_paragraph(doc, "To implement an Expiry Cost Analysis dashboard measuring active, consumed, and wasted inventory value in ₹.", bullet=True)
     add_body_paragraph(doc, "To analyze consumption velocity and calculate predictive depletion dates to warn users before stock expires.", bullet=True)
-    
-    # CHAPTER 2: SOLUTION DESIGN
+
     doc.add_page_break()
     add_chapter_heading(doc, "Chapter 2: Solution Design")
     add_section_heading(doc, "2.1 Design Goals")
@@ -487,7 +463,7 @@ def main():
         "(c) Zero-Typing Input: Integrating faders and templates to reduce user typing errors; (d) Visual Cues: Using color-coded "
         "pills (Safe, Warning, Critical, Expired) to immediately direct user attention to critical items."
     )
-    
+
     add_section_heading(doc, "2.2 System Architecture / Flowchart")
     add_body_paragraph(
         doc,
@@ -495,7 +471,7 @@ def main():
         "The C engine provides core structure allocations and batch reporting, while the Python CustomTkinter program handles "
         "visual widgets, progress faders, and category budgets. The logical architecture block diagram is shown in Figure 2.1:"
     )
-    
+
     p_fig_block = doc.add_paragraph()
     p_fig_block.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r_fb = p_fig_block.add_run(
@@ -518,15 +494,14 @@ def main():
     )
     r_fb.font.name = 'Courier New'
     r_fb.font.size = Pt(10)
-    
+
     p_cap_f1 = doc.add_paragraph()
     p_cap_f1.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r_cf1 = p_cap_f1.add_run("Figure 2.1: Unified System Architecture Block Diagram")
     r_cf1.font.name = 'Times New Roman'
     r_cf1.font.size = Pt(10)
     r_cf1.bold = True
-    
-    # CHAPTER 3: IMPLEMENTATION DETAILS
+
     doc.add_page_break()
     add_chapter_heading(doc, "Chapter 3: Implementation Details")
     add_section_heading(doc, "3.1 Detailed Design Methodologies")
@@ -538,7 +513,7 @@ def main():
         "analytics.c (depletion and budget indicators), and ui.c (validated command prompts). For Python, gui.py "
         "manages all CustomTkinter frames, Presets panels, and range slider bindings."
     )
-    
+
     add_section_heading(doc, "3.2 Key Database & Cryptographic Operations")
     add_body_paragraph(
         doc,
@@ -548,8 +523,7 @@ def main():
         "of days since the purchase date). The remaining item quantity is then divided by this velocity to compute "
         "the predicted depletion date, warning users if they will waste food before consuming it."
     )
-    
-    # CHAPTER 4: RESULTS AND DISCUSSION
+
     doc.add_page_break()
     add_chapter_heading(doc, "Chapter 4: Results and Discussion")
     add_section_heading(doc, "4.1 Experimental Setup & Prescription Presets")
@@ -562,7 +536,7 @@ def main():
         "(Quantity, Price, Shelf Life) smoothly updates the adjacent labels. When selecting 'Piece' as the unit type, "
         "the unit selector is locked to prevent typing errors."
     )
-    
+
     add_section_heading(doc, "4.2 GUI Dashboard & Budget Limits")
     add_body_paragraph(
         doc,
@@ -570,7 +544,7 @@ def main():
         "segment mapping consumed, active, and wasted rupee values. An ASCII representation of the visual CustomTkinter "
         "layout is modeled in Figure 4.1:"
     )
-    
+
     p_fig_block2 = doc.add_paragraph()
     p_fig_block2.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r_fb2 = p_fig_block2.add_run(
@@ -590,15 +564,14 @@ def main():
     )
     r_fb2.font.name = 'Courier New'
     r_fb2.font.size = Pt(10)
-    
+
     p_cap_f2 = doc.add_paragraph()
     p_cap_f2.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r_cf2 = p_cap_f2.add_run("Figure 4.1: CustomTkinter Interactive UI Dashboard Layout")
     r_cf2.font.name = 'Times New Roman'
     r_cf2.font.size = Pt(10)
     r_cf2.bold = True
-    
-    # CHAPTER 5: CONCLUSION AND FUTURE SCOPE
+
     doc.add_page_break()
     add_chapter_heading(doc, "Chapter 5: Conclusion and Future Scope")
     add_section_heading(doc, "5.1 Conclusion")
@@ -610,7 +583,7 @@ def main():
         "via local XOR encryption, simplifies item entry using range sliders, and guides user purchasing behaviors "
         "through the Expiry Cost Analysis dashboard."
     )
-    
+
     add_section_heading(doc, "5.2 Future Scope")
     add_body_paragraph(
         doc,
@@ -619,11 +592,10 @@ def main():
         "approaching critical expiration; (3) Porting database persistence from local encrypted CSV flat files to a secure, "
         "cloud-synced relational database (e.g. PostgreSQL or Firebase) supporting multi-user synchronization."
     )
-    
-    # REFERENCES
+
     doc.add_page_break()
     add_chapter_heading(doc, "References")
-    
+
     refs = [
         "Stahl, D.C., Wolfe, R.W. and Begel, M. (2004). \"Improved analysis of timber rivet connections.\" J. Struct. Eng., 130(8), 1272-1279.",
         "Garrett, D.L. (2003). \"Coupled analysis of floating production systems.\" Proc., Int. Symp. on Deep Mooring Systems, ASCE, Reston, Va., 152-167.",
@@ -636,7 +608,7 @@ def main():
         "Kim, Y.J. (2019). \"Comparative Performance Analysis of CSV, XML, and JSON in Embedded Storage Systems.\" Journal of Data Science, 7(3), 167-178.",
         "Vikas, S. and Rajan, A. (2023). \"Linear regression models for household consumption forecasting and waste reduction.\" Proc. Int. Conf. on Sustainability, 301-314."
     ]
-    
+
     p_ref = doc.add_paragraph()
     p_ref.paragraph_format.line_spacing = 1.15
     for idx, ref in enumerate(refs):
@@ -644,10 +616,9 @@ def main():
         run_ref.font.name = 'Times New Roman'
         run_ref.font.size = Pt(11)
         run_ref.font.color.rgb = RGBColor(0, 0, 0)
-        
+
     report_dest = r"C:\Users\mahan\OneDrive\Desktop\Project_Report.docx"
-    
-    # Save with retry loop
+
     for attempt in range(1, 11):
         try:
             doc.save(report_dest)

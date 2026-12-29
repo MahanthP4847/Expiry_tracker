@@ -84,21 +84,30 @@ static void update_date(const char *prompt, Date *field) {
     }
 }
 
-static void to_lowercase(char *dest, const char *src) {
-    int i = 0;
-    while (src[i]) {
-        dest[i] = (char)tolower((unsigned char)src[i]);
-        i++;
-    }
-    dest[i] = '\0';
+static const char *shelf_unit_name(int choice) {
+    static const char *const names[] = { "Days", "Months", "Years" };
+    return (choice >= 1 && choice <= 3) ? names[choice - 1] : names[0];
 }
 
-static void autosave(const Inventory *inv) {
-    save_inventory(inv, "inventory.csv");
-    save_budgets(inv, "budgets.csv");
-    save_logs(inv, "audit.log");
-    save_graph_edges(inv, "graph_edges.csv");
-}
+static const char *const MAIN_MENU[] = {
+    "Add New Item",
+    "Update Existing Item",
+    "Delete Item",
+    "Record Consumption (with Depletion Prediction)",
+    "Record Waste",
+    "View Inventory (Heap Sort / DLL Merge Sort)",
+    "Search Inventory (Trie Autocomplete / Hash Lookup / Range)",
+    "Analytics & Expiry Cost Dashboard (Min/Max Heap)",
+    "Reports Menu",
+    "Backup Data (.bak)",
+    "Restore Data from Backup",
+    "Settings Menu (Budgets & XOR Encryption)",
+    "Undo / Redo Operations (Linked Stacks)",
+    "View Audit Activity Logs (Circular Array Queue)",
+    "Data Structures & CS233AI Syllabus Explorer (Units I-V)",
+    "Launch Python Light-Theme GUI Dashboard",
+    "Exit Program"
+};
 
 static void run_ds_explorer_menu(Inventory *inv, Date today) {
     while (true) {
@@ -327,17 +336,14 @@ int main(void) {
     Inventory inv;
     init_inventory(&inv);
 
-    load_inventory(&inv, "inventory.csv");
-    load_budgets(&inv, "budgets.csv");
-    load_logs(&inv, "audit.log");
-    load_graph_edges(&inv, "graph_edges.csv");
+    load_all(&inv);
 
     Date today = get_current_date();
     char today_str[12];
     format_date(today, today_str, sizeof(today_str));
 
     log_activity(&inv, "System started. Loaded %d items.", inv.count);
-    autosave(&inv);
+    save_all(&inv);
 
     while (true) {
         clear_screen();
@@ -366,30 +372,16 @@ int main(void) {
             printf("\n--------------------------------------------------------------------------------\n");
         }
 
-        printf("   1.  Add New Item\n");
-        printf("   2.  Update Existing Item\n");
-        printf("   3.  Delete Item\n");
-        printf("   4.  Record Consumption (with Depletion Prediction)\n");
-        printf("   5.  Record Waste\n");
-        printf("   6.  View Inventory (Heap Sort / DLL Merge Sort)\n");
-        printf("   7.  Search Inventory (Trie Autocomplete / Hash Lookup / Range)\n");
-        printf("   8.  Analytics & Expiry Cost Dashboard (Min/Max Heap)\n");
-        printf("   9.  Reports Menu\n");
-        printf("   10. Backup Data (.bak)\n");
-        printf("   11. Restore Data from Backup\n");
-        printf("   12. Settings Menu (Budgets & XOR Encryption)\n");
-        printf("   13. Undo / Redo Operations (Linked Stacks)\n");
-        printf("   14. View Audit Activity Logs (Circular Array Queue)\n");
-        printf("   15. Data Structures & CS233AI Syllabus Explorer (Units I-V)\n");
-        printf("   16. Launch Python Light-Theme GUI Dashboard\n");
-        printf("   17. Exit Program\n");
+        for (int i = 0; i < (int)(sizeof(MAIN_MENU) / sizeof(MAIN_MENU[0])); i++) {
+            printf("   %d. %s\n", i + 1, MAIN_MENU[i]);
+        }
         printf("--------------------------------------------------------------------------------\n");
 
         int choice = get_int_input("   Select an option (1-17): ", 1, 17);
 
         if (choice == 17) {
             printf("\n   Saving databases and freeing C data structures...\n");
-            autosave(&inv);
+            save_all(&inv);
             free_inventory(&inv);
             break;
         }
@@ -429,10 +421,7 @@ int main(void) {
                 item.mfg_date = get_date_input_or_default("   Mfg Date (YYYY-MM-DD) [Enter=Today]: ", today);
                 item.shelf_life_val = get_int_input("   Shelf Life Value: ", 1, 3650);
                 printf("   Shelf Life Unit: 1=Days, 2=Months, 3=Years\n");
-                int unit_sel = get_int_input("   Select (1-3): ", 1, 3);
-                if (unit_sel == 1) strcpy(item.shelf_life_unit, "Days");
-                else if (unit_sel == 2) strcpy(item.shelf_life_unit, "Months");
-                else strcpy(item.shelf_life_unit, "Years");
+                strcpy(item.shelf_life_unit, shelf_unit_name(get_int_input("   Select (1-3): ", 1, 3)));
                 item.expiry_date = add_shelf_life(item.mfg_date, item.shelf_life_val, item.shelf_life_unit);
                 item.qty_purchased = get_double_input("   Quantity Purchased: ", 0.001, 10000.0);
                 item.qty_remaining = item.qty_purchased;
@@ -441,7 +430,7 @@ int main(void) {
                 item.is_favorite = get_int_input("   Favorite? (1=Yes, 0=No): ", 0, 1);
 
                 if (add_item(&inv, item)) {
-                    autosave(&inv);
+                    save_all(&inv);
                     set_color(COLOR_SAFE); printf("\n   Success: Item added!\n");
                 } else {
                     set_color(COLOR_CRITICAL); printf("\n   Error adding item.\n");
@@ -474,9 +463,7 @@ int main(void) {
                 update_int("   Shelf Life Value", &item.shelf_life_val, 1, 3650);
                 printf("   Shelf Life Unit [Current: %s] (1=Days,2=Months,3=Years,0=Keep): ", item.shelf_life_unit);
                 int us = get_int_input("", 0, 3);
-                if (us == 1) strcpy(item.shelf_life_unit, "Days");
-                else if (us == 2) strcpy(item.shelf_life_unit, "Months");
-                else if (us == 3) strcpy(item.shelf_life_unit, "Years");
+                if (us > 0) strcpy(item.shelf_life_unit, shelf_unit_name(us));
                 item.expiry_date = add_shelf_life(item.mfg_date, item.shelf_life_val, item.shelf_life_unit);
                 update_double("   Qty Purchased", &item.qty_purchased, 0.001, 10000.0);
                 update_double("   Price Per Unit", &item.price_per_unit, 0.0, 100000.0);
@@ -486,7 +473,7 @@ int main(void) {
                 update_int("   Favorite (1=Yes,0=No)", &item.is_favorite, 0, 1);
 
                 if (edit_item(&inv, id_to_find, item)) {
-                    autosave(&inv);
+                    save_all(&inv);
                     set_color(COLOR_SAFE); printf("\n   Updated successfully!\n");
                 }
                 set_color(COLOR_DEFAULT);
@@ -506,7 +493,7 @@ int main(void) {
                 printf("   Found: %s (%s)\n", inv.items[idx].name, inv.items[idx].id);
                 if (get_int_input("   Confirm delete? (1=Yes, 0=No): ", 0, 1) == 1) {
                     if (delete_item(&inv, id_to_find)) {
-                        autosave(&inv);
+                        save_all(&inv);
                         set_color(COLOR_SAFE); printf("   Deleted!\n");
                     }
                 }
@@ -526,7 +513,7 @@ int main(void) {
                 }
                 double qty = get_double_input("   Consumed quantity: ", 0.001, inv.items[idx].qty_remaining);
                 if (record_item_consumption(&inv, id_to_find, qty)) {
-                    autosave(&inv);
+                    save_all(&inv);
                     set_color(COLOR_SAFE); printf("   Logged! Remaining: %.2f\n", inv.items[idx].qty_remaining);
                     Date dep; long dl;
                     if (calculate_depletion_date(&inv.items[idx], today, &dep, &dl)) {
@@ -550,7 +537,7 @@ int main(void) {
                 }
                 double qty = get_double_input("   Wasted quantity: ", 0.001, inv.items[idx].qty_remaining);
                 if (record_item_waste(&inv, id_to_find, qty)) {
-                    autosave(&inv);
+                    save_all(&inv);
                     set_color(COLOR_SAFE); printf("   Waste recorded!\n");
                 }
                 set_color(COLOR_DEFAULT);
@@ -607,10 +594,10 @@ int main(void) {
                 } else {
                     char term[64], tlow[64];
                     get_string_input("   Keyword: ", term, sizeof(term));
-                    to_lowercase(tlow, term);
+                    text_to_lower(tlow, term);
                     for (int i = 0; i < inv.count; i++) {
                         char hlow[64];
-                        to_lowercase(hlow, s == 1 ? inv.items[i].name : inv.items[i].category);
+                        text_to_lower(hlow, s == 1 ? inv.items[i].name : inv.items[i].category);
                         if (strstr(hlow, tlow)) print_item_row(&inv.items[i], i + 1, today);
                     }
                 }
@@ -666,7 +653,7 @@ int main(void) {
                 if (sc == 1) {
                     inv.encryption_enabled = !inv.encryption_enabled;
                     log_activity(&inv, "Toggled encryption mode to %s", inv.encryption_enabled ? "ENABLED" : "DISABLED");
-                    autosave(&inv);
+                    save_all(&inv);
                     printf("   Encryption is now %s.\n", inv.encryption_enabled ? "ON" : "OFF");
                 } else if (sc == 2) {
                     char cat[32];
@@ -674,7 +661,7 @@ int main(void) {
                     if (strlen(cat) > 0) {
                         double lim = get_double_input("   Budget Limit (Rs.): ", 0.0, 1000000.0);
                         set_category_budget(&inv, cat, lim);
-                        autosave(&inv);
+                        save_all(&inv);
                     }
                 } else {
                     display_category_spending(&inv);
@@ -690,8 +677,8 @@ int main(void) {
                        inv.redo_stack ? inv.redo_stack->size : 0);
                 printf("   1. Undo Last Action\n   2. Redo Last Undone Action\n   0. Back\n");
                 int ur = get_int_input("   Select (0-2): ", 0, 2);
-                if (ur == 1 && undo_last_operation(&inv)) { autosave(&inv); printf("   Undone!\n"); }
-                else if (ur == 2 && redo_last_operation(&inv)) { autosave(&inv); printf("   Redone!\n"); }
+                if (ur == 1 && undo_last_operation(&inv)) { save_all(&inv); printf("   Undone!\n"); }
+                else if (ur == 2 && redo_last_operation(&inv)) { save_all(&inv); printf("   Redone!\n"); }
                 else if (ur != 0) printf("   Nothing to undo/redo.\n");
                 press_any_key();
                 break;
@@ -709,7 +696,7 @@ int main(void) {
             case 16: {
                 clear_screen();
                 printf("\n   Launching Light-Theme Python GUI backed by tracker_engine.dll...\n");
-                autosave(&inv);
+                save_all(&inv);
                 int ret = system("python gui.py");
                 if (ret != 0) {
                     set_color(COLOR_WARNING);
@@ -719,10 +706,7 @@ int main(void) {
                 }
                 free_inventory(&inv);
                 init_inventory(&inv);
-                load_inventory(&inv, "inventory.csv");
-                load_budgets(&inv, "budgets.csv");
-                load_logs(&inv, "audit.log");
-                load_graph_edges(&inv, "graph_edges.csv");
+                load_all(&inv);
                 break;
             }
             default:

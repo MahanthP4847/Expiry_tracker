@@ -4,35 +4,15 @@
 #include "item.h"
 #include <math.h>
 
-static void copy_str(char *dst, size_t sz, const char *src) {
-    if (!dst || sz == 0) return;
-    snprintf(dst, sz, "%s", src ? src : "");
-}
-
 static void append_token(char *buf, size_t buf_sz, const char *tok) {
     if (!buf || !tok || buf_sz == 0) return;
     size_t cur = strlen(buf);
     if (cur > 0 && cur + 4 < buf_sz) {
         snprintf(buf + cur, buf_sz - cur, " -> %s", tok);
     } else if (cur == 0) {
-        copy_str(buf, buf_sz, tok);
+        copy_text(buf, buf_sz, tok);
     }
 }
-
-static int ci_str_cmp(const char *s1, const char *s2) {
-    while (*s1 && *s2) {
-        int c1 = tolower((unsigned char)*s1);
-        int c2 = tolower((unsigned char)*s2);
-        if (c1 != c2) return c1 - c2;
-        s1++;
-        s2++;
-    }
-    return tolower((unsigned char)*s1) - tolower((unsigned char)*s2);
-}
-
-/* =========================================================================
- * UNIT IV: BINARY SEARCH TREE (BST)
- * ========================================================================= */
 
 static int bst_cmp_key(long k1, const char *id1, long k2, const char *id2) {
     if (k1 < k2) return -1;
@@ -45,8 +25,8 @@ BSTNode *bst_insert(BSTNode *root, long key, const char *id, const char *name, d
         BSTNode *n = (BSTNode *)malloc(sizeof(BSTNode));
         if (!n) return NULL;
         n->key = key;
-        copy_str(n->id, sizeof(n->id), id);
-        copy_str(n->name, sizeof(n->name), name);
+        copy_text(n->id, sizeof(n->id), id);
+        copy_text(n->name, sizeof(n->name), name);
         n->cost = cost;
         n->left = n->right = NULL;
         return n;
@@ -55,7 +35,7 @@ BSTNode *bst_insert(BSTNode *root, long key, const char *id, const char *name, d
     if (c < 0) root->left = bst_insert(root->left, key, id, name, cost);
     else if (c > 0) root->right = bst_insert(root->right, key, id, name, cost);
     else {
-        copy_str(root->name, sizeof(root->name), name);
+        copy_text(root->name, sizeof(root->name), name);
         root->cost = cost;
     }
     return root;
@@ -85,8 +65,8 @@ BSTNode *bst_delete(BSTNode *root, long key, const char *id) {
         }
         BSTNode *succ = bst_min_node(root->right);
         root->key = succ->key;
-        copy_str(root->id, sizeof(root->id), succ->id);
-        copy_str(root->name, sizeof(root->name), succ->name);
+        copy_text(root->id, sizeof(root->id), succ->id);
+        copy_text(root->name, sizeof(root->name), succ->name);
         root->cost = succ->cost;
         root->right = bst_delete(root->right, succ->key, succ->id);
     }
@@ -216,10 +196,10 @@ void bst_morris_inorder(BSTNode *root, char *out_buf, size_t buf_sz) {
                 pred = pred->right;
             }
             if (!pred->right) {
-                pred->right = curr; /* Create temporary Morris thread */
+                pred->right = curr;
                 curr = curr->left;
             } else {
-                pred->right = NULL; /* Restore original tree structure */
+                pred->right = NULL;
                 char lbl[48];
                 fmt_bst_label(curr, lbl, sizeof(lbl));
                 append_token(out_buf, buf_sz, lbl);
@@ -228,10 +208,6 @@ void bst_morris_inorder(BSTNode *root, char *out_buf, size_t buf_sz) {
         }
     }
 }
-
-/* =========================================================================
- * UNIT IV: EXPRESSION TREE, N-ARY->BINARY LCRS, THREADED BST
- * ========================================================================= */
 
 static bool is_expr_op(const char *tok) {
     return strlen(tok) == 1 && (tok[0] == '+' || tok[0] == '-' || tok[0] == '*' || tok[0] == '/' || tok[0] == '^');
@@ -243,7 +219,7 @@ ExprTreeNode *expr_tree_build_from_postfix(const char *postfix) {
     int top = -1;
 
     char copy[512];
-    copy_str(copy, sizeof(copy), postfix);
+    copy_text(copy, sizeof(copy), postfix);
     char *tok = strtok(copy, " ");
     while (tok) {
         ExprTreeNode *node = (ExprTreeNode *)malloc(sizeof(ExprTreeNode));
@@ -251,7 +227,7 @@ ExprTreeNode *expr_tree_build_from_postfix(const char *postfix) {
             while (top >= 0) expr_tree_free(stack[top--]);
             return NULL;
         }
-        copy_str(node->token, sizeof(node->token), tok);
+        copy_text(node->token, sizeof(node->token), tok);
         node->is_op = is_expr_op(tok);
         node->left = node->right = NULL;
 
@@ -344,8 +320,8 @@ void expr_tree_free(ExprTreeNode *root) {
 NaryNode *nary_create_node(const char *label, const char *meta) {
     NaryNode *n = (NaryNode *)calloc(1, sizeof(NaryNode));
     if (!n) return NULL;
-    copy_str(n->label, sizeof(n->label), label);
-    copy_str(n->meta, sizeof(n->meta), meta);
+    copy_text(n->label, sizeof(n->label), label);
+    copy_text(n->meta, sizeof(n->meta), meta);
     return n;
 }
 
@@ -367,8 +343,8 @@ LCRSNode *nary_to_lcrs_binary(const NaryNode *root) {
     if (!root) return NULL;
     LCRSNode *bnode = (LCRSNode *)calloc(1, sizeof(LCRSNode));
     if (!bnode) return NULL;
-    copy_str(bnode->label, sizeof(bnode->label), root->label);
-    copy_str(bnode->meta, sizeof(bnode->meta), root->meta);
+    copy_text(bnode->label, sizeof(bnode->label), root->label);
+    copy_text(bnode->meta, sizeof(bnode->meta), root->meta);
 
     if (root->child_count > 0) {
         bnode->first_child = nary_to_lcrs_binary(root->children[0]);
@@ -405,8 +381,8 @@ ThreadedNode *tbt_insert(ThreadedNode *root, double key, const char *id, const c
     ThreadedNode *n = (ThreadedNode *)malloc(sizeof(ThreadedNode));
     if (!n) return root;
     n->key = key;
-    copy_str(n->id, sizeof(n->id), id);
-    copy_str(n->name, sizeof(n->name), name);
+    copy_text(n->id, sizeof(n->id), id);
+    copy_text(n->name, sizeof(n->name), name);
     n->left = NULL;
     n->right = NULL;
     n->right_threaded = true;
@@ -450,10 +426,6 @@ void tbt_free(ThreadedNode *root) {
     if (!root->right_threaded) tbt_free(root->right);
     free(root);
 }
-
-/* =========================================================================
- * UNIT V: BINARY HEAP & HEAP SORT
- * ========================================================================= */
 
 BinaryHeap *heap_create(int capacity, bool is_min_heap) {
     BinaryHeap *h = (BinaryHeap *)malloc(sizeof(BinaryHeap));
@@ -531,8 +503,8 @@ bool heap_peek(const BinaryHeap *h, HeapEntry *out) {
 }
 
 static int compare_items_field(const Item *a, const Item *b, const char *by_field, Date ref_date) {
-    if (strcmp(by_field, "Name") == 0) return ci_str_cmp(a->name, b->name);
-    if (strcmp(by_field, "Category") == 0) return ci_str_cmp(a->category, b->category);
+    if (strcmp(by_field, "Name") == 0) return text_case_cmp(a->name, b->name);
+    if (strcmp(by_field, "Category") == 0) return text_case_cmp(a->category, b->category);
     if (strcmp(by_field, "ExpiryDate") == 0) return compare_dates(a->expiry_date, b->expiry_date);
     if (strcmp(by_field, "DaysLeft") == 0) {
         long da = get_days_remaining(a, ref_date);
@@ -585,10 +557,6 @@ void heap_sort_items(Item *arr, int n, const char *by_field, bool ascending, Dat
     }
 }
 
-/* =========================================================================
- * UNIT V: AVL TREE (Self-Balancing with LL, RR, LR, RL Rotations)
- * ========================================================================= */
-
 int avl_height(const AVLNode *n) {
     return n ? n->height : 0;
 }
@@ -637,8 +605,8 @@ AVLNode *avl_insert(AVLNode *node, long key, const char *id, const char *name, c
         AVLNode *n = (AVLNode *)malloc(sizeof(AVLNode));
         if (!n) return NULL;
         n->key = key;
-        copy_str(n->id, sizeof(n->id), id);
-        copy_str(n->name, sizeof(n->name), name);
+        copy_text(n->id, sizeof(n->id), id);
+        copy_text(n->name, sizeof(n->name), name);
         n->height = 1;
         n->left = n->right = NULL;
         return n;
@@ -685,10 +653,6 @@ void avl_free(AVLNode *node) {
     free(node);
 }
 
-/* =========================================================================
- * UNIT V: SPLAY TREE (Cache Simulation)
- * ========================================================================= */
-
 static SplayNode *splay_right_rotate(SplayNode *x) {
     SplayNode *y = x->left;
     x->left = y->right;
@@ -711,10 +675,10 @@ static SplayNode *splay_node(SplayNode *root, const char *id) {
     if (cmp < 0) {
         if (!root->left) return root;
         int cmp2 = strcmp(id, root->left->id);
-        if (cmp2 < 0) { /* Zig-Zig (Left-Left) */
+        if (cmp2 < 0) {
             root->left->left = splay_node(root->left->left, id);
             root = splay_right_rotate(root);
-        } else if (cmp2 > 0) { /* Zig-Zag (Left-Right) */
+        } else if (cmp2 > 0) {
             root->left->right = splay_node(root->left->right, id);
             if (root->left->right) root->left = splay_left_rotate(root->left);
         }
@@ -722,10 +686,10 @@ static SplayNode *splay_node(SplayNode *root, const char *id) {
     } else {
         if (!root->right) return root;
         int cmp2 = strcmp(id, root->right->id);
-        if (cmp2 > 0) { /* Zig-Zig (Right-Right) */
+        if (cmp2 > 0) {
             root->right->right = splay_node(root->right->right, id);
             root = splay_left_rotate(root);
-        } else if (cmp2 < 0) { /* Zig-Zag (Right-Left) */
+        } else if (cmp2 < 0) {
             root->right->left = splay_node(root->right->left, id);
             if (root->right->left) root->right = splay_right_rotate(root->right);
         }
@@ -740,8 +704,8 @@ SplayNode *splay_access(SplayNode *root, const char *id, const char *name, doubl
     if (!root) {
         SplayNode *n = (SplayNode *)malloc(sizeof(SplayNode));
         if (!n) return NULL;
-        copy_str(n->id, sizeof(n->id), id);
-        copy_str(n->name, sizeof(n->name), name);
+        copy_text(n->id, sizeof(n->id), id);
+        copy_text(n->name, sizeof(n->name), name);
         n->price = price;
         n->access_count = 1;
         n->left = n->right = NULL;
@@ -752,7 +716,7 @@ SplayNode *splay_access(SplayNode *root, const char *id, const char *name, doubl
     int cmp = strcmp(id, root->id);
     if (cmp == 0) {
         root->access_count++;
-        if (name && *name) copy_str(root->name, sizeof(root->name), name);
+        if (name && *name) copy_text(root->name, sizeof(root->name), name);
         root->price = price;
         if (was_hit) *was_hit = true;
         return root;
@@ -760,8 +724,8 @@ SplayNode *splay_access(SplayNode *root, const char *id, const char *name, doubl
 
     SplayNode *n = (SplayNode *)malloc(sizeof(SplayNode));
     if (!n) return root;
-    copy_str(n->id, sizeof(n->id), id);
-    copy_str(n->name, sizeof(n->name), name);
+    copy_text(n->id, sizeof(n->id), id);
+    copy_text(n->name, sizeof(n->name), name);
     n->price = price;
     n->access_count = 1;
 
@@ -799,10 +763,6 @@ void splay_free(SplayNode *root) {
     splay_free(root->right);
     free(root);
 }
-
-/* =========================================================================
- * UNIT V: TRIE (LCRS Prefix Tree for Live Autocomplete)
- * ========================================================================= */
 
 TrieNode *trie_create(void) {
     return (TrieNode *)calloc(1, sizeof(TrieNode));
@@ -842,17 +802,17 @@ void trie_insert(TrieNode *root, const char *word, const char *item_id, const ch
         if (!cur) return;
     }
     cur->is_end = true;
-    copy_str(cur->item_id, sizeof(cur->item_id), item_id);
-    copy_str(cur->full_name, sizeof(cur->full_name), word);
-    copy_str(cur->category, sizeof(cur->category), category);
+    copy_text(cur->item_id, sizeof(cur->item_id), item_id);
+    copy_text(cur->full_name, sizeof(cur->full_name), word);
+    copy_text(cur->category, sizeof(cur->category), category);
 }
 
 static void trie_collect(const TrieNode *node, char out_ids[][ID_LEN], char out_names[][MAX_NAME_LEN], char out_cats[][MAX_CATEGORY_LEN], int *count, int max_results) {
     if (!node || *count >= max_results) return;
     if (node->is_end) {
-        copy_str(out_ids[*count], ID_LEN, node->item_id);
-        copy_str(out_names[*count], MAX_NAME_LEN, node->full_name);
-        copy_str(out_cats[*count], MAX_CATEGORY_LEN, node->category);
+        copy_text(out_ids[*count], ID_LEN, node->item_id);
+        copy_text(out_names[*count], MAX_NAME_LEN, node->full_name);
+        copy_text(out_cats[*count], MAX_CATEGORY_LEN, node->category);
         (*count)++;
         if (*count >= max_results) return;
     }
@@ -879,10 +839,6 @@ int trie_autocomplete(const TrieNode *root, const char *prefix, char out_ids[][I
     trie_collect(cur, out_ids, out_names, out_cats, &count, max_results);
     return count;
 }
-
-/* =========================================================================
- * UNIT V: B+ TREE (Order 4 Block Index + Leaf Range Scan)
- * ========================================================================= */
 
 static BPlusNode *bp_create_node(bool is_leaf) {
     BPlusNode *n = (BPlusNode *)calloc(1, sizeof(BPlusNode));
@@ -920,40 +876,39 @@ static bool bp_insert_rec(BPlusNode *node, int key, const char *id, const char *
         int i = node->num_keys - 1;
         for (int k = 0; k < node->num_keys; k++) {
             if (node->keys[k] == key) {
-                copy_str(node->ids[k], ID_LEN, id);
-                copy_str(node->names[k], MAX_NAME_LEN, name);
+                copy_text(node->ids[k], ID_LEN, id);
+                copy_text(node->names[k], MAX_NAME_LEN, name);
                 return false;
             }
         }
         while (i >= 0 && node->keys[i] > key) {
             node->keys[i + 1] = node->keys[i];
-            copy_str(node->ids[i + 1], ID_LEN, node->ids[i]);
-            copy_str(node->names[i + 1], MAX_NAME_LEN, node->names[i]);
+            copy_text(node->ids[i + 1], ID_LEN, node->ids[i]);
+            copy_text(node->names[i + 1], MAX_NAME_LEN, node->names[i]);
             i--;
         }
         node->keys[i + 1] = key;
-        copy_str(node->ids[i + 1], ID_LEN, id);
-        copy_str(node->names[i + 1], MAX_NAME_LEN, name);
+        copy_text(node->ids[i + 1], ID_LEN, id);
+        copy_text(node->names[i + 1], MAX_NAME_LEN, name);
         node->num_keys++;
 
         if (node->num_keys <= BPLUS_MAX_KEYS) return false;
 
-        /* Split leaf */
-        int mid = node->num_keys / 2; /* 2 */
+        int mid = node->num_keys / 2;
         BPlusNode *r = bp_create_node(true);
         r->num_keys = node->num_keys - mid;
         for (int j = 0; j < r->num_keys; j++) {
             r->keys[j] = node->keys[mid + j];
-            copy_str(r->ids[j], ID_LEN, node->ids[mid + j]);
-            copy_str(r->names[j], MAX_NAME_LEN, node->names[mid + j]);
+            copy_text(r->ids[j], ID_LEN, node->ids[mid + j]);
+            copy_text(r->names[j], MAX_NAME_LEN, node->names[mid + j]);
         }
         node->num_keys = mid;
         r->next_leaf = node->next_leaf;
         node->next_leaf = r;
 
         *up_key = r->keys[0];
-        copy_str(up_id, ID_LEN, r->ids[0]);
-        copy_str(up_name, MAX_NAME_LEN, r->names[0]);
+        copy_text(up_id, ID_LEN, r->ids[0]);
+        copy_text(up_name, MAX_NAME_LEN, r->names[0]);
         *right_child = r;
         return true;
     }
@@ -972,30 +927,29 @@ static bool bp_insert_rec(BPlusNode *node, int key, const char *id, const char *
 
     for (int i = node->num_keys; i > idx; i--) {
         node->keys[i] = node->keys[i - 1];
-        copy_str(node->ids[i], ID_LEN, node->ids[i - 1]);
-        copy_str(node->names[i], MAX_NAME_LEN, node->names[i - 1]);
+        copy_text(node->ids[i], ID_LEN, node->ids[i - 1]);
+        copy_text(node->names[i], MAX_NAME_LEN, node->names[i - 1]);
         node->children[i + 1] = node->children[i];
     }
     node->keys[idx] = child_up_key;
-    copy_str(node->ids[idx], ID_LEN, child_up_id);
-    copy_str(node->names[idx], MAX_NAME_LEN, child_up_name);
+    copy_text(node->ids[idx], ID_LEN, child_up_id);
+    copy_text(node->names[idx], MAX_NAME_LEN, child_up_name);
     node->children[idx + 1] = child_right;
     node->num_keys++;
 
     if (node->num_keys <= BPLUS_MAX_KEYS) return false;
 
-    /* Split internal node */
-    int mid = node->num_keys / 2; /* 2 */
+    int mid = node->num_keys / 2;
     *up_key = node->keys[mid];
-    copy_str(up_id, ID_LEN, node->ids[mid]);
-    copy_str(up_name, MAX_NAME_LEN, node->names[mid]);
+    copy_text(up_id, ID_LEN, node->ids[mid]);
+    copy_text(up_name, MAX_NAME_LEN, node->names[mid]);
 
     BPlusNode *r = bp_create_node(false);
     r->num_keys = node->num_keys - mid - 1;
     for (int j = 0; j < r->num_keys; j++) {
         r->keys[j] = node->keys[mid + 1 + j];
-        copy_str(r->ids[j], ID_LEN, node->ids[mid + 1 + j]);
-        copy_str(r->names[j], MAX_NAME_LEN, node->names[mid + 1 + j]);
+        copy_text(r->ids[j], ID_LEN, node->ids[mid + 1 + j]);
+        copy_text(r->names[j], MAX_NAME_LEN, node->names[mid + 1 + j]);
         r->children[j] = node->children[mid + 1 + j];
     }
     r->children[r->num_keys] = node->children[node->num_keys];
@@ -1014,8 +968,8 @@ void bplus_insert(BPlusTree *tree, int key, const char *id, const char *name) {
     if (bp_insert_rec(tree->root, key, id, name, &up_key, up_id, up_name, &right_child)) {
         BPlusNode *new_root = bp_create_node(false);
         new_root->keys[0] = up_key;
-        copy_str(new_root->ids[0], ID_LEN, up_id);
-        copy_str(new_root->names[0], MAX_NAME_LEN, up_name);
+        copy_text(new_root->ids[0], ID_LEN, up_id);
+        copy_text(new_root->names[0], MAX_NAME_LEN, up_name);
         new_root->children[0] = tree->root;
         new_root->children[1] = right_child;
         new_root->num_keys = 1;
@@ -1037,8 +991,8 @@ int bplus_range_search(const BPlusTree *tree, int min_key, int max_key, int *out
         for (int i = 0; i < cur->num_keys && found < max_out; i++) {
             if (cur->keys[i] >= min_key && cur->keys[i] <= max_key) {
                 out_keys[found] = cur->keys[i];
-                copy_str(out_ids[found], ID_LEN, cur->ids[i]);
-                copy_str(out_names[found], MAX_NAME_LEN, cur->names[i]);
+                copy_text(out_ids[found], ID_LEN, cur->ids[i]);
+                copy_text(out_names[found], MAX_NAME_LEN, cur->names[i]);
                 found++;
             } else if (cur->keys[i] > max_key) {
                 return found;

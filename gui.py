@@ -14,9 +14,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DLL_PATH = os.path.join(BASE_DIR, "tracker_engine.dll")
 WEB_INDEX = os.path.join(BASE_DIR, "ui_web", "index.html")
 
-
 class CEngineBridge:
-    """Thread-safe ctypes bridge to the C99 tracker_engine.dll."""
 
     def __init__(self, work_dir: str):
         if not os.path.exists(DLL_PATH):
@@ -56,7 +54,8 @@ class CEngineBridge:
         for fn in [
             "engine_get_dashboard_json", "engine_undo_json", "engine_redo_json",
             "engine_get_logs_json", "engine_toggle_encryption_json",
-            "engine_backup_json", "engine_restore_json", "engine_get_concepts_json",
+            "engine_backup_json", "engine_restore_json", "engine_reset_inventory_json",
+            "engine_get_concepts_json",
         ]:
             f = getattr(self.lib, fn)
             f.argtypes = []
@@ -115,11 +114,45 @@ class CEngineBridge:
         with self.lock:
             self.lib.engine_shutdown()
 
+def b_str(body, key, default=""):
+    return str(body.get(key, default))
+
+
+def b_num(body, key, default=0.0):
+    return float(body.get(key, default))
+
+
+POST_ROUTES = {
+    "/api/add": lambda e, b: e.call_raw("engine_add_item_json", json.dumps(b.get("item", {})), int(b.get("allow_duplicate", 0))),
+    "/api/edit": lambda e, b: e.call_raw("engine_edit_item_json", b_str(b, "id"), json.dumps(b.get("item", {}))),
+    "/api/delete": lambda e, b: e.call_raw("engine_delete_item_json", b_str(b, "id")),
+    "/api/consume": lambda e, b: e.call_raw("engine_consume_item_json", b_str(b, "id"), b_num(b, "qty")),
+    "/api/dispatch": lambda e, b: e.call_raw("engine_dispatch_item_json", b_str(b, "id"), b_num(b, "qty")),
+    "/api/waste": lambda e, b: e.call_raw("engine_waste_item_json", b_str(b, "id"), b_num(b, "qty")),
+    "/api/sell": lambda e, b: e.call_raw("engine_sell_item_json", b_str(b, "id"), b_num(b, "qty"), b_num(b, "discount")),
+    "/api/restock": lambda e, b: e.call_raw("engine_restock_item_json", b_str(b, "id"), b_num(b, "qty"), b_num(b, "cost_price", -1)),
+    "/api/import_csv": lambda e, b: e.call_raw("engine_import_csv_json", b_str(b, "csv")),
+    "/api/favorite": lambda e, b: e.call_raw("engine_toggle_favorite_json", b_str(b, "id")),
+    "/api/undo": lambda e, b: e.call_raw("engine_undo_json"),
+    "/api/redo": lambda e, b: e.call_raw("engine_redo_json"),
+    "/api/toggle_encryption": lambda e, b: e.call_raw("engine_toggle_encryption_json"),
+    "/api/backup": lambda e, b: e.call_raw("engine_backup_json"),
+    "/api/restore": lambda e, b: e.call_raw("engine_restore_json"),
+    "/api/reset": lambda e, b: e.call_raw("engine_reset_inventory_json"),
+    "/api/set_budget": lambda e, b: e.call_raw("engine_set_budget_json", b_str(b, "category"), b_num(b, "limit")),
+    "/api/export_report": lambda e, b: e.call_raw("engine_export_report_json", os.path.join(BASE_DIR, "inventory_report.csv")),
+    "/api/export_bill": lambda e, b: e.call_raw("engine_export_bill_json", os.path.join(BASE_DIR, "Project_Bill.md"), b_str(b, "status_filter", "All")),
+    "/api/pair_item": lambda e, b: e.call_raw(
+        "engine_ds_graph_json", "remove_edge" if b.get("remove") else "add_edge",
+        b_str(b, "src"), b_str(b, "dst"), b_str(b, "rel", "Paired"),
+    ),
+}
+
 
 def make_handler(engine: CEngineBridge):
     class AppHandler(BaseHTTPRequestHandler):
         def log_message(self, format, *args):
-            pass  # Keep console clean
+            pass
 
         def _send_bytes(self, data: bytes, content_type: str, status: int = 200):
             self.send_response(status)
@@ -176,88 +209,12 @@ def make_handler(engine: CEngineBridge):
         def do_POST(self):
             parsed = urlparse(self.path)
             body = self._read_json()
-
-            if parsed.path == "/api/add":
-                item_str = json.dumps(body.get("item", {}))
-                allow_dup = int(body.get("allow_duplicate", 0))
-                return self._send_bytes(engine.call_raw("engine_add_item_json", item_str, allow_dup), "application/json")
-
-            if parsed.path == "/api/edit":
-                iid = str(body.get("id", ""))
-                item_str = json.dumps(body.get("item", {}))
-                return self._send_bytes(engine.call_raw("engine_edit_item_json", iid, item_str), "application/json")
-
-            if parsed.path == "/api/delete":
-                return self._send_bytes(engine.call_raw("engine_delete_item_json", str(body.get("id", ""))), "application/json")
-
-            if parsed.path == "/api/consume":
-                return self._send_bytes(engine.call_raw("engine_consume_item_json", str(body.get("id", "")), float(body.get("qty", 0))), "application/json")
-
-            if parsed.path == "/api/dispatch":
-                return self._send_bytes(engine.call_raw("engine_dispatch_item_json", str(body.get("id", "")), float(body.get("qty", 0))), "application/json")
-
-            if parsed.path == "/api/waste":
-                return self._send_bytes(engine.call_raw("engine_waste_item_json", str(body.get("id", "")), float(body.get("qty", 0))), "application/json")
-
-            if parsed.path == "/api/sell":
-                return self._send_bytes(
-                    engine.call_raw("engine_sell_item_json", str(body.get("id", "")), float(body.get("qty", 0)), float(body.get("discount", 0))),
-                    "application/json",
-                )
-
-            if parsed.path == "/api/restock":
-                return self._send_bytes(
-                    engine.call_raw("engine_restock_item_json", str(body.get("id", "")), float(body.get("qty", 0)), float(body.get("cost_price", -1))),
-                    "application/json",
-                )
-
-            if parsed.path == "/api/import_csv":
-                return self._send_bytes(engine.call_raw("engine_import_csv_json", str(body.get("csv", ""))), "application/json")
-
-            if parsed.path == "/api/favorite":
-                return self._send_bytes(engine.call_raw("engine_toggle_favorite_json", str(body.get("id", ""))), "application/json")
-
-            if parsed.path == "/api/undo":
-                return self._send_bytes(engine.call_raw("engine_undo_json"), "application/json")
-
-            if parsed.path == "/api/redo":
-                return self._send_bytes(engine.call_raw("engine_redo_json"), "application/json")
-
-            if parsed.path == "/api/toggle_encryption":
-                return self._send_bytes(engine.call_raw("engine_toggle_encryption_json"), "application/json")
-
-            if parsed.path == "/api/backup":
-                return self._send_bytes(engine.call_raw("engine_backup_json"), "application/json")
-
-            if parsed.path == "/api/restore":
-                return self._send_bytes(engine.call_raw("engine_restore_json"), "application/json")
-
-            if parsed.path == "/api/set_budget":
-                return self._send_bytes(
-                    engine.call_raw("engine_set_budget_json", str(body.get("category", "")), float(body.get("limit", 0))),
-                    "application/json",
-                )
-
-            if parsed.path == "/api/export_report":
-                out_p = os.path.join(BASE_DIR, "inventory_report.csv")
-                return self._send_bytes(engine.call_raw("engine_export_report_json", out_p), "application/json")
-
-            if parsed.path == "/api/export_bill":
-                out_p = os.path.join(BASE_DIR, "Project_Bill.md")
-                st = str(body.get("status_filter", "All"))
-                return self._send_bytes(engine.call_raw("engine_export_bill_json", out_p, st), "application/json")
-
-            if parsed.path == "/api/pair_item":
-                op = "remove_edge" if body.get("remove") else "add_edge"
-                src = str(body.get("src", ""))
-                dst = str(body.get("dst", ""))
-                rel = str(body.get("rel", "Paired"))
-                return self._send_bytes(engine.call_raw("engine_ds_graph_json", op, src, dst, rel), "application/json")
-
-            self._send_bytes(b'{"ok":false,"message":"Not found"}', "application/json", 404)
+            route = POST_ROUTES.get(parsed.path)
+            if route is None:
+                return self._send_bytes(b'{"ok":false,"message":"Not found"}', "application/json", 404)
+            self._send_bytes(route(engine, body), "application/json")
 
     return AppHandler
-
 
 def find_app_browser():
     candidates = [
@@ -269,7 +226,6 @@ def find_app_browser():
         if os.path.exists(c):
             return c
     return None
-
 
 def main():
     engine = CEngineBridge(BASE_DIR)
@@ -305,7 +261,6 @@ def main():
         engine.shutdown()
         if profile_dir:
             shutil.rmtree(profile_dir, ignore_errors=True)
-
 
 if __name__ == "__main__":
     main()

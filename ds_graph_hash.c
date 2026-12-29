@@ -1,22 +1,11 @@
 #include "ds_graph_hash.h"
 #include "ds_linear.h"
 
-static void copy_str(char *dst, size_t sz, const char *src) {
-    if (!dst || sz == 0) return;
-    if (!src) { dst[0] = '\0'; return; }
-    strncpy(dst, src, sz - 1);
-    dst[sz - 1] = '\0';
-}
-
-/* =========================================================================
- * HASHING
- * ========================================================================= */
-
 unsigned int hash_string_primary(const char *str, int mod) {
     unsigned long hash = 5381;
     int c;
     while (str && (c = (unsigned char)*str++) != 0) {
-        hash = ((hash << 5) + hash) + (unsigned long)toupper(c); /* djb2 */
+        hash = ((hash << 5) + hash) + (unsigned long)toupper(c);
     }
     return (unsigned int)(hash % (unsigned long)mod);
 }
@@ -64,7 +53,7 @@ bool cht_put(ChainHashTable *ht, const char *key, const char *label, int item_in
     while (cur) {
         if (strcmp(cur->key, key) == 0) {
             cur->item_index = item_index;
-            copy_str(cur->label, sizeof(cur->label), label);
+            copy_text(cur->label, sizeof(cur->label), label);
             return true;
         }
         cur = cur->next;
@@ -72,8 +61,8 @@ bool cht_put(ChainHashTable *ht, const char *key, const char *label, int item_in
 
     ChainNode *n = (ChainNode *)malloc(sizeof(ChainNode));
     if (!n) return false;
-    copy_str(n->key, sizeof(n->key), key);
-    copy_str(n->label, sizeof(n->label), label);
+    copy_text(n->key, sizeof(n->key), key);
+    copy_text(n->label, sizeof(n->label), label);
     n->item_index = item_index;
     if (ht->buckets[b] != NULL) {
         ht->collision_count++;
@@ -150,7 +139,7 @@ bool oht_insert(OpenHashTable *ht, const char *key, const char *label, int item_
         if (ht->slots[idx].state == SLOT_OCCUPIED) {
             if (strcmp(ht->slots[idx].key, key) == 0) {
                 ht->slots[idx].item_index = item_index;
-                copy_str(ht->slots[idx].label, sizeof(ht->slots[idx].label), label);
+                copy_text(ht->slots[idx].label, sizeof(ht->slots[idx].label), label);
                 return true;
             }
             ht->total_collisions++;
@@ -159,8 +148,8 @@ bool oht_insert(OpenHashTable *ht, const char *key, const char *label, int item_
         } else {
             int target = (first_deleted != -1) ? first_deleted : idx;
             ht->slots[target].state = SLOT_OCCUPIED;
-            copy_str(ht->slots[target].key, sizeof(ht->slots[target].key), key);
-            copy_str(ht->slots[target].label, sizeof(ht->slots[target].label), label);
+            copy_text(ht->slots[target].key, sizeof(ht->slots[target].key), key);
+            copy_text(ht->slots[target].label, sizeof(ht->slots[target].label), label);
             ht->slots[target].item_index = item_index;
             ht->slots[target].home_bucket = home;
             ht->count++;
@@ -169,8 +158,8 @@ bool oht_insert(OpenHashTable *ht, const char *key, const char *label, int item_
     }
     if (first_deleted != -1) {
         ht->slots[first_deleted].state = SLOT_OCCUPIED;
-        copy_str(ht->slots[first_deleted].key, sizeof(ht->slots[first_deleted].key), key);
-        copy_str(ht->slots[first_deleted].label, sizeof(ht->slots[first_deleted].label), label);
+        copy_text(ht->slots[first_deleted].key, sizeof(ht->slots[first_deleted].key), key);
+        copy_text(ht->slots[first_deleted].label, sizeof(ht->slots[first_deleted].label), label);
         ht->slots[first_deleted].item_index = item_index;
         ht->slots[first_deleted].home_bucket = home;
         ht->count++;
@@ -194,10 +183,6 @@ int oht_search(const OpenHashTable *ht, const char *key, int *probe_seq, int max
     }
     return -1;
 }
-
-/* =========================================================================
- * GRAPHS (Adjacency Matrix + Adjacency List)
- * ========================================================================= */
 
 InventoryGraph *graph_create(void) {
     InventoryGraph *g = (InventoryGraph *)calloc(1, sizeof(InventoryGraph));
@@ -238,15 +223,15 @@ int graph_add_vertex(InventoryGraph *g, const char *id, const char *name, const 
     if (!g || !id || !*id) return -1;
     int existing = graph_find_vertex(g, id);
     if (existing != -1) {
-        copy_str(g->vertices[existing].name, MAX_NAME_LEN, name);
-        copy_str(g->vertices[existing].category, MAX_CATEGORY_LEN, category);
+        copy_text(g->vertices[existing].name, MAX_NAME_LEN, name);
+        copy_text(g->vertices[existing].category, MAX_CATEGORY_LEN, category);
         return existing;
     }
     if (g->num_vertices >= MAX_GRAPH_NODES) return -1;
     int idx = g->num_vertices++;
-    copy_str(g->vertices[idx].id, ID_LEN, id);
-    copy_str(g->vertices[idx].name, MAX_NAME_LEN, name);
-    copy_str(g->vertices[idx].category, MAX_CATEGORY_LEN, category);
+    copy_text(g->vertices[idx].id, ID_LEN, id);
+    copy_text(g->vertices[idx].name, MAX_NAME_LEN, name);
+    copy_text(g->vertices[idx].category, MAX_CATEGORY_LEN, category);
     return idx;
 }
 
@@ -254,7 +239,7 @@ static void add_adj_node(InventoryGraph *g, int u, int v, const char *rel) {
     GraphAdjNode *n = (GraphAdjNode *)malloc(sizeof(GraphAdjNode));
     if (!n) return;
     n->dest = v;
-    copy_str(n->relation, sizeof(n->relation), rel && *rel ? rel : "Paired");
+    copy_text(n->relation, sizeof(n->relation), rel && *rel ? rel : "Paired");
     n->next = g->adj_list[u];
     g->adj_list[u] = n;
 }
@@ -279,7 +264,7 @@ bool graph_add_edge(InventoryGraph *g, const char *id1, const char *id2, const c
     int u = graph_find_vertex(g, id1);
     int v = graph_find_vertex(g, id2);
     if (u == -1 || v == -1 || u == v) return false;
-    if (g->adj_matrix[u][v] != 0) return false; /* Already exists */
+    if (g->adj_matrix[u][v] != 0) return false;
 
     g->adj_matrix[u][v] = 1;
     g->adj_matrix[v][u] = 1;
@@ -325,7 +310,6 @@ int graph_bfs(const InventoryGraph *g, const char *start_id, int *order_out, int
         if (dist_out) dist_out[count] = dist[u];
         count++;
 
-        /* Traverse in deterministic index order using Adjacency Matrix */
         for (int v = 0; v < g->num_vertices; v++) {
             if (g->adj_matrix[u][v] && !visited[v]) {
                 visited[v] = true;
@@ -427,7 +411,7 @@ static bool dfs_cycle_check(const InventoryGraph *g, int u, int parent, bool *vi
 }
 
 bool graph_has_cycle(const InventoryGraph *g, char *cycle_desc, size_t desc_sz) {
-    if (cycle_desc && desc_sz > 0) copy_str(cycle_desc, desc_sz, "No cycles (Acyclic)");
+    if (cycle_desc && desc_sz > 0) copy_text(cycle_desc, desc_sz, "No cycles (Acyclic)");
     if (!g || g->num_vertices == 0) return false;
     bool visited[MAX_GRAPH_NODES] = {false};
     for (int i = 0; i < g->num_vertices; i++) {

@@ -49,8 +49,7 @@ void get_string_input(const char *prompt, char *dest, size_t max_len) {
     printf("%s", prompt);
     char buf[1024];
     if (fgets(buf, sizeof(buf), stdin)) {
-        size_t len = strlen(buf);
-        if (len > 0 && buf[len - 1] == '\n') buf[len - 1] = '\0';
+        strip_eol(buf);
         for (size_t i = 0; buf[i]; i++) {
             if (buf[i] == ',') buf[i] = ' ';
         }
@@ -99,8 +98,7 @@ Date get_date_input(const char *prompt) {
     while (true) {
         printf("%s", prompt);
         if (fgets(buf, sizeof(buf), stdin)) {
-            size_t len = strlen(buf);
-            if (len > 0 && buf[len - 1] == '\n') buf[len - 1] = '\0';
+            strip_eol(buf);
             if (parse_date(buf, &d)) return d;
         }
         set_color(COLOR_CRITICAL);
@@ -115,9 +113,8 @@ Date get_date_input_or_default(const char *prompt, Date default_val) {
     while (true) {
         printf("%s", prompt);
         if (fgets(buf, sizeof(buf), stdin)) {
-            size_t len = strlen(buf);
-            if (len > 0 && buf[len - 1] == '\n') buf[len - 1] = '\0';
-            if (strlen(buf) == 0) return default_val;
+            strip_eol(buf);
+            if (buf[0] == '\0') return default_val;
             if (parse_date(buf, &d)) return d;
         }
         set_color(COLOR_CRITICAL);
@@ -130,13 +127,8 @@ void print_item_row(const Item *item, int index, Date ref_date) {
     AlertCategory alert = get_alert_category(item, ref_date);
     long days = get_days_remaining(item, ref_date);
 
-    int text_color = COLOR_DEFAULT;
-    if (alert == ALERT_EXPIRED) text_color = COLOR_EXPIRED;
-    else if (alert == ALERT_CRITICAL) text_color = COLOR_CRITICAL;
-    else if (alert == ALERT_WARNING) text_color = COLOR_WARNING;
-    else if (alert == ALERT_SAFE) text_color = COLOR_SAFE;
-
-    set_color(text_color);
+    static const int alert_colors[] = { COLOR_SAFE, COLOR_WARNING, COLOR_CRITICAL, COLOR_EXPIRED };
+    set_color(alert_colors[alert]);
 
     char exp_str[12];
     format_date(item->expiry_date, exp_str, sizeof(exp_str));

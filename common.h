@@ -20,6 +20,34 @@
 #define ID_LEN 16
 #define XOR_KEY 0x5A
 
+static inline void copy_text(char *dst, size_t size, const char *src) {
+    if (!dst || size == 0) return;
+    size_t i = 0;
+    if (src) while (src[i] && i + 1 < size) { dst[i] = src[i]; i++; }
+    dst[i] = '\0';
+}
+
+static inline void strip_eol(char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[len - 1] == '\n' || s[len - 1] == '\r')) s[--len] = '\0';
+}
+
+static inline int text_case_cmp(const char *a, const char *b) {
+    while (*a && *b) {
+        int ca = tolower((unsigned char)*a);
+        int cb = tolower((unsigned char)*b);
+        if (ca != cb) return ca - cb;
+        a++;
+        b++;
+    }
+    return tolower((unsigned char)*a) - tolower((unsigned char)*b);
+}
+
+static inline void text_to_lower(char *dst, const char *src) {
+    while (*src) *dst++ = (char)tolower((unsigned char)*src++);
+    *dst = '\0';
+}
+
 typedef struct {
     int day;
     int month;
@@ -57,11 +85,11 @@ typedef struct {
     Date mfg_date;
     Date expiry_date;
     int shelf_life_val;
-    char shelf_life_unit[8];    /* "Days", "Months", "Years" */
+    char shelf_life_unit[8];
     double qty_purchased;
     double qty_remaining;
-    double price_per_unit;      /* Cost price per unit */
-    double selling_price;       /* Retail selling price per unit */
+    double price_per_unit;
+    double selling_price;
     double total_cost;
     double qty_consumed;
     double qty_wasted;
@@ -73,7 +101,7 @@ typedef struct {
     double cogs;
     double net_revenue;
     char notes[MAX_NOTES_LEN];
-    int is_favorite;            /* 1 = Yes, 0 = No */
+    int is_favorite;
 } Item;
 
 typedef struct {
@@ -83,7 +111,7 @@ typedef struct {
 } CategoryBudget;
 
 typedef struct {
-    char timestamp[20];         /* "YYYY-MM-DD HH:MM:SS" */
+    char timestamp[20];
     char description[128];
 } ActivityLog;
 
@@ -102,7 +130,6 @@ typedef struct {
     int index;
 } UndoState;
 
-/* Forward declarations of CS233AI Data Structure engines */
 struct DoublyLinkedList;
 struct UndoStack;
 struct CircularLogQueue;
@@ -123,16 +150,15 @@ typedef struct {
     UndoState undo;
     bool encryption_enabled;
 
-    /* Integrated CS233AI Data Structures */
-    struct DoublyLinkedList *dll;        /* Unit I: Doubly Linked List of Items */
-    struct UndoStack *undo_stack;        /* Unit II: Multi-level Undo Stack (Linked) */
-    struct UndoStack *redo_stack;        /* Unit II: Multi-level Redo Stack (Linked) */
-    struct CircularLogQueue *log_queue;  /* Unit III: O(1) Circular Queue for Audit Logs */
-    struct Deque *restock_deque;         /* Unit III: Double-Ended Restock Queue */
-    struct ChainHashTable *id_hash;      /* Unit V: Open Hashing O(1) ID Index */
-    struct TrieNode *name_trie;          /* Unit V: Trie Prefix Tree for Autocomplete */
-    struct SplayNode *access_cache;      /* Unit V: Splay Tree for Frequent Access Cache */
-    struct InventoryGraph *pairing_graph;/* Unit V: Item Pairing & Dependency Graph */
+    struct DoublyLinkedList *dll;
+    struct UndoStack *undo_stack;
+    struct UndoStack *redo_stack;
+    struct CircularLogQueue *log_queue;
+    struct Deque *restock_deque;
+    struct ChainHashTable *id_hash;
+    struct TrieNode *name_trie;
+    struct SplayNode *access_cache;
+    struct InventoryGraph *pairing_graph;
 } Inventory;
 
-#endif /* COMMON_H */
+#endif

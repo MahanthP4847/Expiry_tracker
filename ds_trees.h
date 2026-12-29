@@ -3,12 +3,8 @@
 
 #include "common.h"
 
-/* =========================================================================
- * UNIT IV: BINARY SEARCH TREE (BST), METRICS, TRAVERSALS, LCA
- * ========================================================================= */
-
 typedef struct BSTNode {
-    long key;                    /* Primary key (e.g., days remaining) */
+    long key;
     char id[ID_LEN];
     char name[MAX_NAME_LEN];
     double cost;
@@ -34,10 +30,6 @@ void bst_inorder(const BSTNode *root, char *out_buf, size_t buf_sz);
 void bst_postorder(const BSTNode *root, char *out_buf, size_t buf_sz);
 void bst_level_order(const BSTNode *root, char *out_buf, size_t buf_sz);
 void bst_morris_inorder(BSTNode *root, char *out_buf, size_t buf_sz);
-
-/* =========================================================================
- * UNIT IV: EXPRESSION TREE, N-ARY->BINARY (LCRS), THREADED BST
- * ========================================================================= */
 
 typedef struct ExprTreeNode {
     char token[32];
@@ -65,8 +57,8 @@ typedef struct NaryNode {
 typedef struct LCRSNode {
     char label[MAX_NAME_LEN];
     char meta[32];
-    struct LCRSNode *first_child;   /* Left child in binary tree */
-    struct LCRSNode *next_sibling;  /* Right child in binary tree */
+    struct LCRSNode *first_child;
+    struct LCRSNode *next_sibling;
 } LCRSNode;
 
 NaryNode *nary_create_node(const char *label, const char *meta);
@@ -87,10 +79,6 @@ typedef struct ThreadedNode {
 ThreadedNode *tbt_insert(ThreadedNode *root, double key, const char *id, const char *name);
 void tbt_inorder(const ThreadedNode *root, char *out, size_t sz);
 void tbt_free(ThreadedNode *root);
-
-/* =========================================================================
- * UNIT V: BINARY HEAP (Min-Heap FEFO & Max-Heap Cost/Waste) + HEAP SORT
- * ========================================================================= */
 
 typedef struct {
     int item_idx;
@@ -114,10 +102,6 @@ bool heap_pop(BinaryHeap *h, HeapEntry *out);
 bool heap_peek(const BinaryHeap *h, HeapEntry *out);
 void heap_sort_items(Item *arr, int n, const char *by_field, bool ascending, Date ref_date);
 
-/* =========================================================================
- * UNIT V: AVL TREE (Self-Balancing BST with Rotations)
- * ========================================================================= */
-
 typedef struct AVLNode {
     long key;
     char id[ID_LEN];
@@ -132,10 +116,6 @@ int avl_height(const AVLNode *n);
 int avl_balance_factor(const AVLNode *n);
 void avl_free(AVLNode *node);
 
-/* =========================================================================
- * UNIT V: SPLAY TREE (Cache Simulation for Frequently Accessed Items)
- * ========================================================================= */
-
 typedef struct SplayNode {
     char id[ID_LEN];
     char name[MAX_NAME_LEN];
@@ -148,10 +128,6 @@ typedef struct SplayNode {
 SplayNode *splay_access(SplayNode *root, const char *id, const char *name, double price, bool *was_hit);
 SplayNode *splay_delete(SplayNode *root, const char *id);
 void splay_free(SplayNode *root);
-
-/* =========================================================================
- * UNIT V: TRIE (Prefix Tree for Dictionary & Live Autocomplete)
- * ========================================================================= */
 
 typedef struct TrieNode {
     char ch;
@@ -168,17 +144,13 @@ void trie_free(TrieNode *root);
 void trie_insert(TrieNode *root, const char *word, const char *item_id, const char *category);
 int trie_autocomplete(const TrieNode *root, const char *prefix, char out_ids[][ID_LEN], char out_names[][MAX_NAME_LEN], char out_cats[][MAX_CATEGORY_LEN], int max_results);
 
-/* =========================================================================
- * UNIT V: B+ TREE (Order 4 Block Index + Linked Leaf Range Queries)
- * ========================================================================= */
-
 #define BPLUS_ORDER 4
 #define BPLUS_MAX_KEYS (BPLUS_ORDER - 1)
 
 typedef struct BPlusNode {
     bool is_leaf;
     int num_keys;
-    int keys[BPLUS_ORDER];                 /* Up to 3 keys, 1 temp slot during split */
+    int keys[BPLUS_ORDER];
     char ids[BPLUS_ORDER][ID_LEN];
     char names[BPLUS_ORDER][MAX_NAME_LEN];
     struct BPlusNode *children[BPLUS_ORDER + 1];
@@ -195,4 +167,4 @@ void bplus_free(BPlusTree *tree);
 void bplus_insert(BPlusTree *tree, int key, const char *id, const char *name);
 int bplus_range_search(const BPlusTree *tree, int min_key, int max_key, int *out_keys, char out_ids[][ID_LEN], char out_names[][MAX_NAME_LEN], int max_out);
 
-#endif /* DS_TREES_H */
+#endif

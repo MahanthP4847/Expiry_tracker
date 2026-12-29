@@ -3,6 +3,9 @@
 
 #include "common.h"
 
+bool load_all(Inventory *inv);
+bool save_all(const Inventory *inv);
+
 bool load_inventory(Inventory *inv, const char *filename);
 bool save_inventory(const Inventory *inv, const char *filename);
 
@@ -21,4 +24,4 @@ bool restore_from_backup(Inventory *inv);
 bool export_inventory_report(const Inventory *inv, const char *filepath, Date ref_date);
 bool export_inventory_bill_md(const Inventory *inv, const char *filepath, const char *status_filter, Date ref_date);
 
-#endif /* STORAGE_H */
+#endif

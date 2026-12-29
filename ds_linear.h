@@ -3,10 +3,6 @@
 
 #include "common.h"
 
-/* =========================================================================
- * UNIT I: LINKED LISTS (Doubly, Singly, Circular, Sparse Matrix)
- * ========================================================================= */
-
 typedef struct DLLNode {
     Item data;
     struct DLLNode *prev;
@@ -85,10 +81,6 @@ SparseMatrix *sparse_create(int rows, int cols);
 void sparse_free(SparseMatrix *sm);
 bool sparse_add_value(SparseMatrix *sm, int row, int col, const char *row_label, double val);
 
-/* =========================================================================
- * UNIT II: STACKS (Linked Undo/Redo, Array Stack, MinMax, Expressions, Hanoi)
- * ========================================================================= */
-
 typedef struct UndoFrame {
     OpType type;
     Item before_item;
@@ -151,10 +143,6 @@ typedef struct {
 void solve_tower_of_hanoi(int n, char from_peg, char to_peg, char aux_peg, HanoiMove *moves, int max_moves, int *move_count);
 void solve_tower_of_hanoi_iterative(int n, char from_peg, char to_peg, char aux_peg, HanoiMove *moves, int max_moves, int *move_count);
 
-/* =========================================================================
- * UNIT III: QUEUES (Circular Array Queue, Linked Queue, Deque, Dual Adapters)
- * ========================================================================= */
-
 typedef struct CircularLogQueue {
     ActivityLog buffer[MAX_LOGS];
     int front;
@@ -192,7 +180,7 @@ bool lq_is_empty(const LinkedQueue *q);
 typedef struct DequeNode {
     char id[ID_LEN];
     char name[MAX_NAME_LEN];
-    int priority_tag; /* 1 = Urgent/Front, 0 = Routine/Back */
+    int priority_tag;
     struct DequeNode *prev;
     struct DequeNode *next;
 } DequeNode;
@@ -211,7 +199,6 @@ bool deque_push_back(Deque *dq, const char *id, const char *name, int priority_t
 bool deque_pop_front(Deque *dq, char *out_id, size_t id_sz, char *out_name, size_t name_sz);
 bool deque_pop_back(Deque *dq, char *out_id, size_t id_sz, char *out_name, size_t name_sz);
 
-/* Part A: Stack using Two Queues & Queue using Two Stacks */
 typedef struct {
     LinkedQueue *q1;
     LinkedQueue *q2;
@@ -231,4 +218,4 @@ void q2s_init(QueueViaTwoStacks *q);
 bool q2s_enqueue(QueueViaTwoStacks *q, double val);
 bool q2s_dequeue(QueueViaTwoStacks *q, double *out);
 
-#endif /* DS_LINEAR_H */
+#endif

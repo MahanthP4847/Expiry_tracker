@@ -5,18 +5,6 @@
 #include "ds_linear.h"
 #include "ds_graph_hash.h"
 
-static void copy_tok(char *dst, size_t sz, const char *src) {
-    if (!dst || sz == 0) return;
-    size_t i = 0;
-    if (src) {
-        while (src[i] && i + 1 < sz) {
-            dst[i] = src[i];
-            i++;
-        }
-    }
-    dst[i] = '\0';
-}
-
 static char* next_token(char **str) {
     if (*str == NULL || **str == '\0') return NULL;
     char *start = *str;
@@ -28,14 +16,6 @@ static char* next_token(char **str) {
         *str = strchr(start, '\0');
     }
     return start;
-}
-
-static void strip_newline(char *s) {
-    size_t len = strlen(s);
-    while (len > 0 && (s[len - 1] == '\n' || s[len - 1] == '\r')) {
-        s[len - 1] = '\0';
-        len--;
-    }
 }
 
 static bool xor_file_stream(FILE *in, FILE *out) {
@@ -82,7 +62,7 @@ bool load_inventory(Inventory *inv, const char *filename) {
     }
 
     while (fgets(line, sizeof(line), parse_file)) {
-        strip_newline(line);
+        strip_eol(line);
         if (strlen(line) == 0) continue;
 
         char *line_ptr = line;
@@ -90,16 +70,16 @@ bool load_inventory(Inventory *inv, const char *filename) {
         memset(&item, 0, sizeof(Item));
         char *token;
 
-        token = next_token(&line_ptr); if (!token) continue; copy_tok(item.id, ID_LEN, token);
-        token = next_token(&line_ptr); if (!token) continue; copy_tok(item.name, MAX_NAME_LEN, token);
-        token = next_token(&line_ptr); if (!token) continue; copy_tok(item.category, MAX_CATEGORY_LEN, token);
+        token = next_token(&line_ptr); if (!token) continue; copy_text(item.id, ID_LEN, token);
+        token = next_token(&line_ptr); if (!token) continue; copy_text(item.name, MAX_NAME_LEN, token);
+        token = next_token(&line_ptr); if (!token) continue; copy_text(item.category, MAX_CATEGORY_LEN, token);
         token = next_token(&line_ptr); if (!token) continue; item.type = (ItemType)atoi(token);
         token = next_token(&line_ptr); if (!token) continue; item.unit = (UnitType)atoi(token);
         token = next_token(&line_ptr); if (!token) continue; parse_date(token, &item.purchase_date);
         token = next_token(&line_ptr); if (!token) continue; parse_date(token, &item.mfg_date);
         token = next_token(&line_ptr); if (!token) continue; parse_date(token, &item.expiry_date);
         token = next_token(&line_ptr); if (!token) continue; item.shelf_life_val = atoi(token);
-        token = next_token(&line_ptr); if (!token) continue; copy_tok(item.shelf_life_unit, sizeof(item.shelf_life_unit), token);
+        token = next_token(&line_ptr); if (!token) continue; copy_text(item.shelf_life_unit, sizeof(item.shelf_life_unit), token);
         token = next_token(&line_ptr); if (!token) continue; item.qty_purchased = atof(token);
         token = next_token(&line_ptr); if (!token) continue; item.qty_remaining = atof(token);
         token = next_token(&line_ptr); if (!token) continue; item.price_per_unit = atof(token);
@@ -107,7 +87,7 @@ bool load_inventory(Inventory *inv, const char *filename) {
         token = next_token(&line_ptr); if (!token) continue; item.qty_wasted = atof(token);
         token = next_token(&line_ptr); if (!token) continue; item.is_favorite = atoi(token);
         token = next_token(&line_ptr);
-        copy_tok(item.notes, MAX_NOTES_LEN, token ? token : "");
+        copy_text(item.notes, MAX_NOTES_LEN, token ? token : "");
 
         recalculate_item_financials(&item);
 
@@ -188,7 +168,7 @@ bool load_budgets(Inventory *inv, const char *filename) {
     inv->budget_count = 0;
 
     while (fgets(line, sizeof(line), f) && inv->budget_count < MAX_BUDGETS) {
-        strip_newline(line);
+        strip_eol(line);
         char *line_ptr = line;
         char *cat = next_token(&line_ptr); if (!cat) continue;
         char *limit_str = next_token(&line_ptr); if (!limit_str) continue;
@@ -223,7 +203,7 @@ bool load_logs(Inventory *inv, const char *filename) {
     if (inv->log_queue) clog_clear(inv->log_queue);
 
     while (fgets(line, sizeof(line), f)) {
-        strip_newline(line);
+        strip_eol(line);
         char *line_ptr = line;
         char *timestamp = next_token(&line_ptr); if (!timestamp) continue;
         char *desc = line_ptr; if (!desc || !*desc) continue;
@@ -272,7 +252,7 @@ bool load_graph_edges(Inventory *inv, const char *filename) {
 
     FILE *f = fopen(filename, "r");
     if (!f) {
-        /* Auto-seed sensible pairing edges between items in same category or first items */
+
         for (int i = 0; i < inv->count; i++) {
             for (int j = i + 1; j < inv->count; j++) {
                 if (strcmp(inv->items[i].category, inv->items[j].category) == 0) {
@@ -290,7 +270,7 @@ bool load_graph_edges(Inventory *inv, const char *filename) {
 
     char line[256];
     while (fgets(line, sizeof(line), f)) {
-        strip_newline(line);
+        strip_eol(line);
         if (!*line) continue;
         char *ptr = line;
         char *u = next_token(&ptr);
@@ -320,6 +300,22 @@ bool save_graph_edges(const Inventory *inv, const char *filename) {
     }
     fclose(f);
     return true;
+}
+
+bool load_all(Inventory *inv) {
+    bool ok = load_inventory(inv, "inventory.csv");
+    ok = load_budgets(inv, "budgets.csv") && ok;
+    ok = load_logs(inv, "audit.log") && ok;
+    ok = load_graph_edges(inv, "graph_edges.csv") && ok;
+    return ok;
+}
+
+bool save_all(const Inventory *inv) {
+    bool ok = save_inventory(inv, "inventory.csv");
+    ok = save_budgets(inv, "budgets.csv") && ok;
+    ok = save_logs(inv, "audit.log") && ok;
+    ok = save_graph_edges(inv, "graph_edges.csv") && ok;
+    return ok;
 }
 
 bool create_backup(const Inventory *inv) {

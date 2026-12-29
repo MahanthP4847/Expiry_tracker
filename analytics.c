@@ -42,7 +42,6 @@ DashboardStats calculate_dashboard_stats(const Inventory *inv, Date ref_date) {
             stats.low_stock_count++;
         }
 
-        /* Dead/slow-moving stock: >14 days since purchase with 0 consumed/sold and still has remaining stock */
         long days_held = days_between(item->purchase_date, ref_date);
         if (days_held > 14 && (item->qty_consumed + item->qty_sold) <= 0.0001 && item->qty_remaining > 0 && cat != ALERT_EXPIRED) {
             stats.dead_stock_count++;

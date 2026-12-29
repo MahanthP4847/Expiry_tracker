@@ -38,10 +38,10 @@ API_EXPORT char *engine_set_budget_json(const char *category, double limit);
 API_EXPORT char *engine_toggle_encryption_json(void);
 API_EXPORT char *engine_backup_json(void);
 API_EXPORT char *engine_restore_json(void);
+API_EXPORT char *engine_reset_inventory_json(void);
 API_EXPORT char *engine_export_report_json(const char *filepath);
 API_EXPORT char *engine_export_bill_json(const char *filepath, const char *status_filter);
 
-/* CS233AI Data Structures Explorer APIs */
 API_EXPORT char *engine_ds_linear_json(const char *op, const char *arg);
 API_EXPORT char *engine_ds_stack_queue_json(const char *op, const char *arg);
 API_EXPORT char *engine_ds_trees_json(const char *tree_type, const char *arg);
@@ -49,4 +49,4 @@ API_EXPORT char *engine_ds_graph_json(const char *op, const char *src, const cha
 API_EXPORT char *engine_ds_hash_json(const char *mode, const char *lookup_key);
 API_EXPORT char *engine_get_concepts_json(void);
 
-#endif /* ENGINE_API_H */
+#endif

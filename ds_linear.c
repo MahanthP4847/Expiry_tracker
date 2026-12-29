@@ -3,26 +3,6 @@
 #include "item.h"
 #include <math.h>
 
-static int ci_cmp(const char *s1, const char *s2) {
-    while (*s1 && *s2) {
-        int c1 = tolower((unsigned char)*s1);
-        int c2 = tolower((unsigned char)*s2);
-        if (c1 != c2) return c1 - c2;
-        s1++;
-        s2++;
-    }
-    return tolower((unsigned char)*s1) - tolower((unsigned char)*s2);
-}
-
-static void safe_copy(char *dst, size_t dst_sz, const char *src) {
-    if (!dst || dst_sz == 0) return;
-    snprintf(dst, dst_sz, "%s", src ? src : "");
-}
-
-/* =========================================================================
- * UNIT I: DOUBLY LINKED LIST
- * ========================================================================= */
-
 DoublyLinkedList *dll_create(void) {
     DoublyLinkedList *list = (DoublyLinkedList *)malloc(sizeof(DoublyLinkedList));
     if (!list) return NULL;
@@ -131,7 +111,7 @@ static DLLNode *dll_rev_rec_helper(DLLNode *node) {
     DLLNode *tmp = node->prev;
     node->prev = node->next;
     node->next = tmp;
-    if (!node->prev) return node; /* New head */
+    if (!node->prev) return node;
     return dll_rev_rec_helper(node->prev);
 }
 
@@ -145,9 +125,9 @@ void dll_reverse_recursive(DoublyLinkedList *list) {
 static int dll_compare_items(const Item *a, const Item *b, const char *by_field, bool ascending, Date ref_date) {
     int cmp = 0;
     if (strcmp(by_field, "Name") == 0) {
-        cmp = ci_cmp(a->name, b->name);
+        cmp = text_case_cmp(a->name, b->name);
     } else if (strcmp(by_field, "Category") == 0) {
-        cmp = ci_cmp(a->category, b->category);
+        cmp = text_case_cmp(a->category, b->category);
     } else if (strcmp(by_field, "ExpiryDate") == 0) {
         cmp = compare_dates(a->expiry_date, b->expiry_date);
     } else if (strcmp(by_field, "DaysLeft") == 0) {
@@ -226,10 +206,6 @@ void dll_split_halves(DoublyLinkedList *src, DoublyLinkedList *first_half, Doubl
     }
 }
 
-/* =========================================================================
- * UNIT I: SINGLY LINKED LIST + FLOYD'S CYCLE DETECTION
- * ========================================================================= */
-
 SinglyLinkedList *sll_create(void) {
     SinglyLinkedList *list = (SinglyLinkedList *)malloc(sizeof(SinglyLinkedList));
     if (!list) return NULL;
@@ -255,8 +231,8 @@ bool sll_push_back(SinglyLinkedList *list, const char *id, const char *name, lon
     if (!list) return false;
     SLLNode *node = (SLLNode *)malloc(sizeof(SLLNode));
     if (!node) return false;
-    safe_copy(node->id, sizeof(node->id), id);
-    safe_copy(node->name, sizeof(node->name), name);
+    copy_text(node->id, sizeof(node->id), id);
+    copy_text(node->name, sizeof(node->name), name);
     node->days_left = days_left;
     node->next = NULL;
     if (!list->head) {
@@ -275,7 +251,7 @@ SLLNode *sll_search(const SinglyLinkedList *list, const char *key) {
     SLLNode *curr = list->head;
     int steps = 0;
     while (curr && steps < list->size + 2) {
-        if (ci_cmp(curr->id, key) == 0 || ci_cmp(curr->name, key) == 0) {
+        if (text_case_cmp(curr->id, key) == 0 || text_case_cmp(curr->name, key) == 0) {
             return curr;
         }
         curr = curr->next;
@@ -324,16 +300,12 @@ bool sll_detect_cycle(const SinglyLinkedList *list, char *loop_node_id, size_t i
                 slow = slow->next;
                 fast = fast->next;
             }
-            if (loop_node_id) safe_copy(loop_node_id, id_sz, slow->id);
+            if (loop_node_id) copy_text(loop_node_id, id_sz, slow->id);
             return true;
         }
     }
     return false;
 }
-
-/* =========================================================================
- * UNIT I & III: CIRCULAR LINKED LIST & JOSEPHUS AUDIT ROTATION
- * ========================================================================= */
 
 CircularLinkedList *cll_create(void) {
     CircularLinkedList *list = (CircularLinkedList *)malloc(sizeof(CircularLinkedList));
@@ -362,7 +334,7 @@ bool cll_insert(CircularLinkedList *list, const char *label) {
     if (!list) return false;
     CLLNode *node = (CLLNode *)malloc(sizeof(CLLNode));
     if (!node) return false;
-    safe_copy(node->label, sizeof(node->label), label);
+    copy_text(node->label, sizeof(node->label), label);
     if (!list->tail) {
         node->next = node;
         list->tail = node;
@@ -402,13 +374,9 @@ void cll_josephus_audit(CircularLinkedList *list, int k, char *trace_out, size_t
     }
 
     if (survivor_out && curr) {
-        safe_copy(survivor_out, surv_sz, curr->label);
+        copy_text(survivor_out, surv_sz, curr->label);
     }
 }
-
-/* =========================================================================
- * UNIT I: SPARSE MATRIX (Linked Triplet Representation)
- * ========================================================================= */
 
 SparseMatrix *sparse_create(int rows, int cols) {
     SparseMatrix *sm = (SparseMatrix *)malloc(sizeof(SparseMatrix));
@@ -447,7 +415,7 @@ bool sparse_add_value(SparseMatrix *sm, int row, int col, const char *row_label,
     if (!node) return false;
     node->row = row;
     node->col = col;
-    safe_copy(node->row_label, sizeof(node->row_label), row_label);
+    copy_text(node->row_label, sizeof(node->row_label), row_label);
     node->value = val;
     node->next = NULL;
     if (prev) prev->next = node;
@@ -455,10 +423,6 @@ bool sparse_add_value(SparseMatrix *sm, int row, int col, const char *row_label,
     sm->non_zero_count++;
     return true;
 }
-
-/* =========================================================================
- * UNIT II: STACKS (Linked Undo/Redo, Array, MinMax, Expr, Tower of Hanoi)
- * ========================================================================= */
 
 UndoStack *undo_stack_create(int max_depth) {
     UndoStack *st = (UndoStack *)malloc(sizeof(UndoStack));
@@ -495,12 +459,11 @@ bool undo_stack_push(UndoStack *st, OpType type, Item before_item, Item after_it
     frame->before_item = before_item;
     frame->after_item = after_item;
     frame->index = index;
-    safe_copy(frame->summary, sizeof(frame->summary), summary);
+    copy_text(frame->summary, sizeof(frame->summary), summary);
     frame->next = st->top;
     st->top = frame;
     st->size++;
 
-    /* Trim bottom if exceeding max_depth */
     if (st->size > st->max_depth) {
         UndoFrame *curr = st->top;
         for (int i = 1; i < st->max_depth && curr->next; i++) {
@@ -584,7 +547,7 @@ bool mmstack_get_max(const MinMaxStack *s, double *out) {
 
 bool check_balanced_parentheses(const char *expr, char *detail, size_t detail_sz) {
     if (!expr) {
-        if (detail) safe_copy(detail, detail_sz, "Empty input");
+        if (detail) copy_text(detail, detail_sz, "Empty input");
         return false;
     }
     char stack[256];
@@ -593,7 +556,7 @@ bool check_balanced_parentheses(const char *expr, char *detail, size_t detail_sz
         char c = expr[i];
         if (c == '(' || c == '[' || c == '{') {
             if (top >= 255) {
-                if (detail) safe_copy(detail, detail_sz, "Stack overflow: nesting too deep");
+                if (detail) copy_text(detail, detail_sz, "Stack overflow: nesting too deep");
                 return false;
             }
             stack[++top] = c;
@@ -613,7 +576,7 @@ bool check_balanced_parentheses(const char *expr, char *detail, size_t detail_sz
         if (detail) snprintf(detail, detail_sz, "Unclosed '%c' remaining on stack", stack[top]);
         return false;
     }
-    if (detail) safe_copy(detail, detail_sz, "Balanced: all brackets matched via LIFO stack");
+    if (detail) copy_text(detail, detail_sz, "Balanced: all brackets matched via LIFO stack");
     return true;
 }
 
@@ -632,7 +595,7 @@ bool infix_to_postfix(const char *infix, char *postfix, size_t postfix_sz, char 
     if (!infix || !postfix || postfix_sz < 4) return false;
     char bal_detail[128];
     if (!check_balanced_parentheses(infix, bal_detail, sizeof(bal_detail))) {
-        if (err) safe_copy(err, err_sz, bal_detail);
+        if (err) copy_text(err, err_sz, bal_detail);
         return false;
     }
 
@@ -660,7 +623,7 @@ bool infix_to_postfix(const char *infix, char *postfix, size_t postfix_sz, char 
             expect_operand = false;
         } else if (c == '(') {
             if (top >= 255) {
-                if (err) safe_copy(err, err_sz, "Operator stack overflow");
+                if (err) copy_text(err, err_sz, "Operator stack overflow");
                 return false;
             }
             op_stack[++top] = c;
@@ -705,7 +668,7 @@ bool infix_to_postfix(const char *infix, char *postfix, size_t postfix_sz, char 
     }
 
     if (expect_operand && out_pos > 0) {
-        if (err) safe_copy(err, err_sz, "Expression ends with an operator");
+        if (err) copy_text(err, err_sz, "Expression ends with an operator");
         return false;
     }
 
@@ -719,7 +682,7 @@ bool infix_to_postfix(const char *infix, char *postfix, size_t postfix_sz, char 
     }
     postfix[out_pos] = '\0';
     if (out_pos == 0) {
-        if (err) safe_copy(err, err_sz, "Empty expression");
+        if (err) copy_text(err, err_sz, "Empty expression");
         return false;
     }
     return true;
@@ -731,13 +694,13 @@ bool evaluate_postfix(const char *postfix, double *result, char *err, size_t err
     astack_init(&st);
 
     char copy[512];
-    safe_copy(copy, sizeof(copy), postfix);
+    copy_text(copy, sizeof(copy), postfix);
     char *tok = strtok(copy, " ");
     while (tok) {
         if (strlen(tok) == 1 && is_operator(tok[0])) {
             double b = 0, a = 0;
             if (!astack_pop(&st, &b) || !astack_pop(&st, &a)) {
-                if (err) safe_copy(err, err_sz, "Malformed expression (insufficient operands)");
+                if (err) copy_text(err, err_sz, "Malformed expression (insufficient operands)");
                 return false;
             }
             double res = 0;
@@ -747,7 +710,7 @@ bool evaluate_postfix(const char *postfix, double *result, char *err, size_t err
                 case '*': res = a * b; break;
                 case '/':
                     if (fabs(b) < 1e-12) {
-                        if (err) safe_copy(err, err_sz, "Division by zero");
+                        if (err) copy_text(err, err_sz, "Division by zero");
                         return false;
                     }
                     res = a / b;
@@ -770,7 +733,7 @@ bool evaluate_postfix(const char *postfix, double *result, char *err, size_t err
 
     double final_val = 0;
     if (!astack_pop(&st, &final_val) || !astack_is_empty(&st)) {
-        if (err) safe_copy(err, err_sz, "Malformed expression (extra operands)");
+        if (err) copy_text(err, err_sz, "Malformed expression (extra operands)");
         return false;
     }
     *result = final_val;
@@ -832,10 +795,6 @@ void solve_tower_of_hanoi_iterative(int n, char from_peg, char to_peg, char aux_
     }
 }
 
-/* =========================================================================
- * UNIT III: QUEUES (Circular Queue, Linked Queue, Deque, Dual Adapters)
- * ========================================================================= */
-
 CircularLogQueue *clog_create(void) {
     CircularLogQueue *q = (CircularLogQueue *)malloc(sizeof(CircularLogQueue));
     if (!q) return NULL;
@@ -857,7 +816,7 @@ void clog_clear(CircularLogQueue *q) {
 void clog_enqueue(CircularLogQueue *q, ActivityLog log_entry) {
     if (!q) return;
     if (q->count == q->capacity) {
-        /* Circular overwrite of oldest entry in O(1) */
+
         q->front = (q->front + 1) % q->capacity;
         q->count--;
     }
@@ -906,8 +865,8 @@ bool lq_enqueue(LinkedQueue *q, int int_val, const char *id, const char *label) 
     LQNode *node = (LQNode *)malloc(sizeof(LQNode));
     if (!node) return false;
     node->int_val = int_val;
-    safe_copy(node->id, sizeof(node->id), id);
-    safe_copy(node->label, sizeof(node->label), label);
+    copy_text(node->id, sizeof(node->id), id);
+    copy_text(node->label, sizeof(node->label), label);
     node->next = NULL;
     if (!q->rear) {
         q->front = node;
@@ -924,8 +883,8 @@ bool lq_dequeue(LinkedQueue *q, int *out_int, char *out_id, size_t id_sz, char *
     if (!q || !q->front) return false;
     LQNode *tmp = q->front;
     if (out_int) *out_int = tmp->int_val;
-    if (out_id) safe_copy(out_id, id_sz, tmp->id);
-    if (out_label) safe_copy(out_label, label_sz, tmp->label);
+    if (out_id) copy_text(out_id, id_sz, tmp->id);
+    if (out_label) copy_text(out_label, label_sz, tmp->label);
     q->front = tmp->next;
     if (!q->front) q->rear = NULL;
     free(tmp);
@@ -965,8 +924,8 @@ bool deque_push_front(Deque *dq, const char *id, const char *name, int priority_
     if (!dq) return false;
     DequeNode *node = (DequeNode *)malloc(sizeof(DequeNode));
     if (!node) return false;
-    safe_copy(node->id, sizeof(node->id), id);
-    safe_copy(node->name, sizeof(node->name), name);
+    copy_text(node->id, sizeof(node->id), id);
+    copy_text(node->name, sizeof(node->name), name);
     node->priority_tag = priority_tag;
     node->prev = NULL;
     node->next = dq->front;
@@ -981,8 +940,8 @@ bool deque_push_back(Deque *dq, const char *id, const char *name, int priority_t
     if (!dq) return false;
     DequeNode *node = (DequeNode *)malloc(sizeof(DequeNode));
     if (!node) return false;
-    safe_copy(node->id, sizeof(node->id), id);
-    safe_copy(node->name, sizeof(node->name), name);
+    copy_text(node->id, sizeof(node->id), id);
+    copy_text(node->name, sizeof(node->name), name);
     node->priority_tag = priority_tag;
     node->next = NULL;
     node->prev = dq->rear;
@@ -996,8 +955,8 @@ bool deque_push_back(Deque *dq, const char *id, const char *name, int priority_t
 bool deque_pop_front(Deque *dq, char *out_id, size_t id_sz, char *out_name, size_t name_sz) {
     if (!dq || !dq->front) return false;
     DequeNode *tmp = dq->front;
-    if (out_id) safe_copy(out_id, id_sz, tmp->id);
-    if (out_name) safe_copy(out_name, name_sz, tmp->name);
+    if (out_id) copy_text(out_id, id_sz, tmp->id);
+    if (out_name) copy_text(out_name, name_sz, tmp->name);
     dq->front = tmp->next;
     if (dq->front) dq->front->prev = NULL;
     else dq->rear = NULL;
@@ -1009,8 +968,8 @@ bool deque_pop_front(Deque *dq, char *out_id, size_t id_sz, char *out_name, size
 bool deque_pop_back(Deque *dq, char *out_id, size_t id_sz, char *out_name, size_t name_sz) {
     if (!dq || !dq->rear) return false;
     DequeNode *tmp = dq->rear;
-    if (out_id) safe_copy(out_id, id_sz, tmp->id);
-    if (out_name) safe_copy(out_name, name_sz, tmp->name);
+    if (out_id) copy_text(out_id, id_sz, tmp->id);
+    if (out_name) copy_text(out_name, name_sz, tmp->name);
     dq->rear = tmp->prev;
     if (dq->rear) dq->rear->next = NULL;
     else dq->front = NULL;

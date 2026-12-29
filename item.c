@@ -37,15 +37,10 @@ long get_days_remaining(const Item *item, Date ref_date) {
 
 AlertCategory get_alert_category(const Item *item, Date ref_date) {
     long days = get_days_remaining(item, ref_date);
-    if (days < 0) {
-        return ALERT_EXPIRED;
-    } else if (days <= 7) {
-        return ALERT_CRITICAL;
-    } else if (days <= 30) {
-        return ALERT_WARNING;
-    } else {
-        return ALERT_SAFE;
-    }
+    if (days < 0) return ALERT_EXPIRED;
+    if (days <= 7) return ALERT_CRITICAL;
+    if (days <= 30) return ALERT_WARNING;
+    return ALERT_SAFE;
 }
 
 const char* get_item_type_str(ItemType type) {
@@ -79,35 +74,23 @@ const char* get_alert_str(AlertCategory category) {
 }
 
 bool parse_item_type(const char *str, ItemType *type) {
-    if (strcmp(str, "Solid") == 0 || strcmp(str, "solid") == 0) {
-        *type = TYPE_SOLID;
-        return true;
-    } else if (strcmp(str, "Liquid") == 0 || strcmp(str, "liquid") == 0) {
-        *type = TYPE_LIQUID;
-        return true;
-    } else if (strcmp(str, "Piece") == 0 || strcmp(str, "piece") == 0) {
-        *type = TYPE_PIECE;
-        return true;
+    static const char *const names[] = { "Solid", "Liquid", "Piece" };
+    for (int i = 0; i < 3; i++) {
+        if (text_case_cmp(str, names[i]) == 0) {
+            *type = (ItemType)i;
+            return true;
+        }
     }
     return false;
 }
 
 bool parse_unit_type(const char *str, UnitType *unit) {
-    if (strcmp(str, "kg") == 0) {
-        *unit = UNIT_KG;
-        return true;
-    } else if (strcmp(str, "g") == 0) {
-        *unit = UNIT_G;
-        return true;
-    } else if (strcmp(str, "L") == 0) {
-        *unit = UNIT_L;
-        return true;
-    } else if (strcmp(str, "ml") == 0) {
-        *unit = UNIT_ML;
-        return true;
-    } else if (strcmp(str, "Piece") == 0 || strcmp(str, "piece") == 0) {
-        *unit = UNIT_PIECE;
-        return true;
+    static const char *const names[] = { "kg", "g", "l", "ml", "piece" };
+    for (int i = 0; i < 5; i++) {
+        if (text_case_cmp(str, names[i]) == 0) {
+            *unit = (UnitType)i;
+            return true;
+        }
     }
     return false;
 }

@@ -16,10 +16,6 @@
 static Inventory g_inv;
 static bool g_initialized = false;
 
-/* =========================================================================
- * DYNAMIC JSON STRING BUILDER & SIMPLE FLAT JSON PARSER
- * ========================================================================= */
-
 typedef struct {
     char *buf;
     size_t len;
@@ -104,10 +100,7 @@ static char *jb_status_json(bool ok, const char *msg) {
 }
 
 static void jb_autosave(void) {
-    save_inventory(&g_inv, "inventory.csv");
-    save_budgets(&g_inv, "budgets.csv");
-    save_logs(&g_inv, "audit.log");
-    save_graph_edges(&g_inv, "graph_edges.csv");
+    save_all(&g_inv);
 }
 
 static bool json_get_str(const char *json, const char *key, char *out, size_t out_sz) {
@@ -172,10 +165,6 @@ static int ci_contains(const char *hay, const char *needle) {
     return 0;
 }
 
-/* =========================================================================
- * LIFECYCLE
- * ========================================================================= */
-
 API_EXPORT int engine_init(const char *work_dir) {
     if (work_dir && *work_dir) {
 #ifdef _WIN32
@@ -187,10 +176,7 @@ API_EXPORT int engine_init(const char *work_dir) {
         g_initialized = false;
     }
     init_inventory(&g_inv);
-    load_inventory(&g_inv, "inventory.csv");
-    load_budgets(&g_inv, "budgets.csv");
-    load_logs(&g_inv, "audit.log");
-    load_graph_edges(&g_inv, "graph_edges.csv");
+    load_all(&g_inv);
     g_initialized = true;
     log_activity(&g_inv, "C99 Engine initialized with %d items.", g_inv.count);
     jb_autosave();
@@ -207,10 +193,6 @@ API_EXPORT void engine_shutdown(void) {
 API_EXPORT void engine_free_str(char *s) {
     free(s);
 }
-
-/* =========================================================================
- * DASHBOARD & INVENTORY API
- * ========================================================================= */
 
 static void append_item_json(JsonBuf *jb, const Item *it, Date today) {
     char p_date[16], m_date[16], e_date[16];
@@ -290,7 +272,6 @@ API_EXPORT char *engine_get_dashboard_json(void) {
     jb_append(&jb, ",\"splay_root\":");
     jb_append_json_str(&jb, g_inv.access_cache ? g_inv.access_cache->name : "None");
 
-    /* Top 5 FEFO via Min-Heap */
     HeapEntry fefo[8];
     int fefo_n = get_top_k_fefo(&g_inv, 6, today, fefo);
     jb_append(&jb, ",\"fefo_top\":[");
@@ -311,7 +292,6 @@ API_EXPORT char *engine_get_dashboard_json(void) {
     }
     jb_append(&jb, "]");
 
-    /* Top 5 Wasted via Max-Heap */
     HeapEntry wasted[8];
     int waste_n = get_top_k_wasted(&g_inv, 6, today, wasted);
     jb_append(&jb, ",\"top_wasted\":[");
@@ -326,7 +306,6 @@ API_EXPORT char *engine_get_dashboard_json(void) {
     }
     jb_append(&jb, "]");
 
-    /* Top 5 Expensive via Max-Heap */
     HeapEntry exp_arr[8];
     int exp_n = get_top_k_expensive(&g_inv, 6, exp_arr);
     jb_append(&jb, ",\"top_expensive\":[");
@@ -338,7 +317,6 @@ API_EXPORT char *engine_get_dashboard_json(void) {
     }
     jb_append(&jb, "]");
 
-    /* Top 5 Profitable via Max-Heap */
     HeapEntry prof_arr[8];
     int prof_n = get_top_k_profitable(&g_inv, 5, today, prof_arr);
     jb_append(&jb, ",\"top_profitable\":[");
@@ -350,7 +328,6 @@ API_EXPORT char *engine_get_dashboard_json(void) {
     }
     jb_append(&jb, "]");
 
-    /* Restock Priority Deque */
     jb_append(&jb, ",\"restock_deque\":[");
     if (g_inv.restock_deque) {
         DequeNode *dn = g_inv.restock_deque->front;
@@ -365,7 +342,6 @@ API_EXPORT char *engine_get_dashboard_json(void) {
     }
     jb_append(&jb, "]");
 
-    /* Category Budgets */
     jb_append(&jb, ",\"budgets\":[");
     for (int i = 0; i < g_inv.budget_count; i++) {
         if (i > 0) jb_append(&jb, ",");
@@ -375,7 +351,6 @@ API_EXPORT char *engine_get_dashboard_json(void) {
     }
     jb_append(&jb, "]");
 
-    /* Monthly Spending */
     double monthly[12];
     analyze_monthly_spending(&g_inv, today.year, monthly);
     jb_append(&jb, ",\"monthly_spending\":[");
@@ -385,7 +360,6 @@ API_EXPORT char *engine_get_dashboard_json(void) {
     }
     jb_append(&jb, "]");
 
-    /* Category Spending & Wastage */
     double cat_spend[50], cat_waste[50];
     char cats[50][MAX_CATEGORY_LEN];
     int num_cats = 0;
@@ -490,7 +464,6 @@ API_EXPORT char *engine_get_item_detail_json(const char *id) {
     jb_appendf(&jb, "%d,\"splay_hit\":%s,\"item\":", steps, splay_hit ? "true" : "false");
     append_item_json(&jb, &g_inv.items[idx], today);
 
-    /* Paired graph neighbors */
     jb_append(&jb, ",\"neighbors\":[");
     if (g_inv.pairing_graph) {
         int v = graph_find_vertex(g_inv.pairing_graph, id);
@@ -722,7 +695,7 @@ API_EXPORT char *engine_import_csv_json(const char *csv_text) {
     char *line = strtok(copy, "\r\n");
     while (line) {
         if (strlen(line) > 0 && strncmp(line, "Name,", 5) != 0 && strncmp(line, "name,", 5) != 0) {
-            /* Format: Name,Category,Type,Unit,ShelfLifeVal,ShelfLifeUnit,Qty,CostPrice,SellingPrice,Notes */
+
             char *cols[10] = {0};
             int c = 0;
             char *p = line;
@@ -840,6 +813,16 @@ API_EXPORT char *engine_restore_json(void) {
     return jb_status_json(true, "Restored active databases from backup.");
 }
 
+API_EXPORT char *engine_reset_inventory_json(void) {
+    if (!g_initialized) return jb_status_json(false, "Engine not initialized");
+    if (!create_backup(&g_inv)) return jb_status_json(false, "Failed to save backup before reset.");
+    free_inventory(&g_inv);
+    init_inventory(&g_inv);
+    log_activity(&g_inv, "Inventory restarted. Old data is in the backup files.");
+    jb_autosave();
+    return jb_status_json(true, "Old data deleted. Backup kept for restore.");
+}
+
 API_EXPORT char *engine_export_report_json(const char *filepath) {
     if (!g_initialized) return jb_status_json(false, "Engine not initialized");
     const char *p = (filepath && *filepath) ? filepath : "inventory_report.csv";
@@ -862,10 +845,6 @@ API_EXPORT char *engine_export_bill_json(const char *filepath, const char *statu
     return jb_status_json(true, msg);
 }
 
-/* =========================================================================
- * CS233AI DATA STRUCTURES EXPLORER APIS (LIVE ON INVENTORY)
- * ========================================================================= */
-
 API_EXPORT char *engine_ds_linear_json(const char *op, const char *arg) {
     if (!g_initialized) return jb_status_json(false, "Engine not initialized");
     Date today = get_current_date();
@@ -887,7 +866,7 @@ API_EXPORT char *engine_ds_linear_json(const char *op, const char *arg) {
         }
         char loop_id[ID_LEN] = "";
         bool has_cycle = sll_detect_cycle(sll, loop_id, sizeof(loop_id));
-        if (inject && tail) tail->next = NULL; /* Clean cycle before freeing */
+        if (inject && tail) tail->next = NULL;
 
         jb_append(&jb, "{\"ok\":true,\"op\":\"sll_cycle_test\"");
         jb_appendf(&jb, ",\"has_cycle\":%s,\"loop_entry_id\":", has_cycle ? "true" : "false");
@@ -962,7 +941,6 @@ API_EXPORT char *engine_ds_linear_json(const char *op, const char *arg) {
         return jb.buf;
     }
 
-    /* Default: Doubly Linked List operations */
     DoublyLinkedList *dll = dll_create();
     for (int i = 0; i < g_inv.count; i++) dll_push_back(dll, g_inv.items[i]);
 
@@ -1142,7 +1120,6 @@ API_EXPORT char *engine_ds_stack_queue_json(const char *op, const char *arg) {
         return jb.buf;
     }
 
-    /* Deque view / pop */
     if (op && strcmp(op, "deque_pop_front") == 0 && g_inv.restock_deque) {
         char id[ID_LEN] = "", name[MAX_NAME_LEN] = "";
         deque_pop_front(g_inv.restock_deque, id, sizeof(id), name, sizeof(name));
@@ -1260,7 +1237,7 @@ API_EXPORT char *engine_ds_trees_json(const char *tree_type, const char *arg) {
             bool hit = false;
             access_item_in_cache(&g_inv, arg, &hit);
         }
-        /* Seed cache with first 4 items if empty */
+
         if (!g_inv.access_cache) {
             for (int i = 0; i < g_inv.count && i < 4; i++) {
                 access_item_in_cache(&g_inv, g_inv.items[i].id, NULL);
@@ -1392,7 +1369,6 @@ API_EXPORT char *engine_ds_trees_json(const char *tree_type, const char *arg) {
         return jb.buf;
     }
 
-    /* Default: Binary Search Tree (BST) with optional delete/lca + all 5 traversals */
     BSTNode *bst = NULL;
     for (int i = 0; i < g_inv.count; i++) {
         long days = get_days_remaining(&g_inv.items[i], today);
@@ -1493,7 +1469,6 @@ API_EXPORT char *engine_ds_graph_json(const char *op, const char *src, const cha
     jb_append_json_str(&jb, cycle_desc);
     jb_appendf(&jb, ",\"connected_components\":%d", num_comps);
 
-    /* Vertices */
     jb_append(&jb, ",\"vertices\":[");
     for (int i = 0; i < g->num_vertices; i++) {
         if (i > 0) jb_append(&jb, ",");
@@ -1504,7 +1479,6 @@ API_EXPORT char *engine_ds_graph_json(const char *op, const char *src, const cha
     }
     jb_append(&jb, "]");
 
-    /* Edges */
     jb_append(&jb, ",\"edges\":[");
     int ec = 0;
     for (int u = 0; u < g->num_vertices; u++) {
@@ -1522,7 +1496,6 @@ API_EXPORT char *engine_ds_graph_json(const char *op, const char *src, const cha
     }
     jb_append(&jb, "]");
 
-    /* Adjacency Matrix */
     jb_append(&jb, ",\"adj_matrix\":[");
     for (int i = 0; i < g->num_vertices; i++) {
         if (i > 0) jb_append(&jb, ",");
@@ -1535,7 +1508,6 @@ API_EXPORT char *engine_ds_graph_json(const char *op, const char *src, const cha
     }
     jb_append(&jb, "]");
 
-    /* Adjacency List */
     jb_append(&jb, ",\"adj_list\":[");
     for (int i = 0; i < g->num_vertices; i++) {
         if (i > 0) jb_append(&jb, ",");
@@ -1552,7 +1524,6 @@ API_EXPORT char *engine_ds_graph_json(const char *op, const char *src, const cha
     }
     jb_append(&jb, "]");
 
-    /* BFS, DFS, Shortest Path */
     jb_append(&jb, ",\"bfs\":[");
     for (int i = 0; i < bfs_n; i++) {
         if (i > 0) jb_append(&jb, ",");
